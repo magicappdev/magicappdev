@@ -153,8 +153,40 @@ describe("rateLimitMiddleware", () => {
     });
 
     expect(res.headers.get("X-RateLimit-Limit")).toBe("100");
-    expect(res.headers.get("X-RateLimit-Remaining")).not.toBeNull();
     expect(res.headers.get("X-RateLimit-Reset")).not.toBeNull();
+  });
+
+  it("omits X-RateLimit-Remaining when enforcing via binding (no isolate counter)", async () => {
+    const { app } = setupApp();
+    for (let i = 0; i < 50; i++) {
+      const res = await app.request("/test", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "CF-Connecting-IP": `203.0.113.${i}`,
+        },
+      });
+      expect(res.status).toBe(200);
+      expect(res.headers.get("X-RateLimit-Remaining")).toBeNull();
+    }
+  });
+
+  it("sets X-RateLimit-Remaining to 0 when blocked", async () => {
+    const { app } = setupApp();
+    for (let i = 0; i < 100; i++) {
+      await app.request("/test", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const blocked = await app.request("/test", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("X-RateLimit-Remaining")).toBe("0");
   });
 
   it("does not write rate-limit counters to KV", async () => {

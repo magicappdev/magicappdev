@@ -23,8 +23,12 @@ const DEFAULT_LIMITS: Record<string, RateLimitConfig> = {
 
 const CACHE_NAME = "magicappdev-api-rate-limit";
 
-/** In-isolate counter used only for response headers after binding checks. */
-const headerHintCounts = new Map<string, number>();
+type RateLimitResult = {
+  allowed: boolean;
+  /** Exact remaining count; null when enforcement cannot report it (e.g. binding). */
+  remaining: number | null;
+  reset: number;
+};
 
 function getEndpointKey(url: string): string {
   let path = url;
@@ -85,43 +89,31 @@ function getRateLimiter(env: Env, endpointKey: string): RateLimit | undefined {
   }
 }
 
-function remainingFromHeaderHint(
-  cacheKey: string,
-  config: RateLimitConfig,
-  allowed: boolean,
-): number {
-  if (!allowed) {
-    return 0;
-  }
-  const next = (headerHintCounts.get(cacheKey) ?? 0) + 1;
-  headerHintCounts.set(cacheKey, next);
-  return Math.max(0, config.requests - next);
-}
-
 async function checkRateLimitWithBinding(
   limiter: RateLimit,
   rateLimitKey: string,
-  headerHintKey: string,
   config: RateLimitConfig,
-): Promise<{ allowed: boolean; remaining: number; reset: number }> {
+): Promise<RateLimitResult> {
   const reset = windowEndMs(config);
   const { success } = await limiter.limit({ key: rateLimitKey });
-  const remaining = remainingFromHeaderHint(headerHintKey, config, success);
-  return { allowed: success, remaining, reset };
+  return {
+    allowed: success,
+    remaining: success ? null : 0,
+    reset,
+  };
 }
 
 async function checkRateLimitWithCache(
   config: RateLimitConfig,
   storageKey: string,
-  headerHintKey: string,
-): Promise<{ allowed: boolean; remaining: number; reset: number }> {
+): Promise<RateLimitResult> {
   const now = Date.now();
   const reset = windowEndMs(config, now);
 
   if (typeof caches === "undefined") {
     return {
       allowed: true,
-      remaining: config.requests,
+      remaining: null,
       reset,
     };
   }
@@ -149,12 +141,23 @@ async function checkRateLimitWithCache(
     }),
   );
 
-  headerHintCounts.set(headerHintKey, newCount);
   return {
     allowed: true,
     remaining: Math.max(0, config.requests - newCount),
     reset,
   };
+}
+
+function applyRateLimitHeaders(
+  c: Context<AppContext, string, Record<string, unknown>>,
+  config: RateLimitConfig,
+  result: RateLimitResult,
+): void {
+  c.header("X-RateLimit-Limit", config.requests.toString());
+  if (result.remaining !== null) {
+    c.header("X-RateLimit-Remaining", result.remaining.toString());
+  }
+  c.header("X-RateLimit-Reset", result.reset.toString());
 }
 
 export function shouldSkipRateLimit(
@@ -197,29 +200,22 @@ export const rateLimitMiddleware = createMiddleware<AppContext>(
 
     const clientKey = getClientIdentifier(c);
     const rateLimitKey = `${endpointKey}:${clientKey}`;
-    const headerHintKey = `${rateLimitKey}:${Math.floor(Date.now() / (config.window * 1000))}`;
+    const windowIndex = Math.floor(Date.now() / (config.window * 1000));
 
     const limiter = getRateLimiter(c.env, endpointKey);
-    let result: { allowed: boolean; remaining: number; reset: number };
+    let result: RateLimitResult;
 
     if (limiter) {
-      result = await checkRateLimitWithBinding(
-        limiter,
-        rateLimitKey,
-        headerHintKey,
-        config,
-      );
+      result = await checkRateLimitWithBinding(limiter, rateLimitKey, config);
     } else {
       console.warn(
         "[Rate Limit] Rate Limit binding not configured, using Cache API fallback",
       );
-      const storageKey = `ratelimit:${rateLimitKey}:${Math.floor(Date.now() / (config.window * 1000))}`;
-      result = await checkRateLimitWithCache(config, storageKey, headerHintKey);
+      const storageKey = `ratelimit:${rateLimitKey}:${windowIndex}`;
+      result = await checkRateLimitWithCache(config, storageKey);
     }
 
-    c.header("X-RateLimit-Limit", config.requests.toString());
-    c.header("X-RateLimit-Remaining", result.remaining.toString());
-    c.header("X-RateLimit-Reset", result.reset.toString());
+    applyRateLimitHeaders(c, config, result);
 
     if (!result.allowed) {
       console.log(
@@ -237,8 +233,12 @@ export const rateLimitMiddleware = createMiddleware<AppContext>(
       );
     }
 
+    const remainingLog =
+      result.remaining === null
+        ? "n/a"
+        : `${result.remaining}/${config.requests}`;
     console.log(
-      `[Rate Limit] Allowed request from ${clientKey} to ${c.req.url} (${result.remaining}/${config.requests} remaining)`,
+      `[Rate Limit] Allowed request from ${clientKey} to ${c.req.url} (${remainingLog} remaining)`,
     );
 
     return await next();
