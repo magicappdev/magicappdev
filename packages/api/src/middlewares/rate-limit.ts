@@ -1,10 +1,11 @@
 /**
  * Rate limiting middleware
- * Uses Cloudflare KV for distributed rate limiting
+ * Uses Cloudflare Workers Rate Limiting bindings (no KV on the hot path).
  */
 
 import { createMiddleware } from "hono/factory";
 import type { AppContext } from "../types.js";
+import type { Env } from "../types.js";
 import type { Context } from "hono";
 
 interface RateLimitConfig {
@@ -18,6 +19,15 @@ const DEFAULT_LIMITS: Record<string, RateLimitConfig> = {
   ai: { requests: 20, window: 60 }, // 20 AI requests per minute
   projects: { requests: 50, window: 60 }, // 50 project requests per minute
   admin: { requests: 30, window: 60 }, // 30 admin requests per minute
+};
+
+const CACHE_NAME = "magicappdev-api-rate-limit";
+
+type RateLimitResult = {
+  allowed: boolean;
+  /** Exact remaining count; null when enforcement cannot report it (e.g. binding). */
+  remaining: number | null;
+  reset: number;
 };
 
 function getEndpointKey(url: string): string {
@@ -38,23 +48,19 @@ function getEndpointKey(url: string): string {
 function getClientIdentifier(
   c: Context<AppContext, string, Record<string, unknown>>,
 ): string {
-  // Check for admin API key bypass
   const apiKey = c.req.header("X-API-Key");
   if (apiKey) {
-    // Admin API keys bypass rate limiting
     const adminKeys = c.env.ADMIN_API_KEYS?.split(",") || [];
     if (adminKeys.includes(apiKey)) {
       return "admin-bypass";
     }
   }
 
-  // Use userId for authenticated requests
   const userId = c.get("userId");
   if (userId) {
     return userId;
   }
 
-  // Fall back to IP address
   const ip =
     c.req.header("CF-Connecting-IP") ||
     c.req.header("X-Forwarded-For") ||
@@ -62,47 +68,124 @@ function getClientIdentifier(
   return ip;
 }
 
-async function checkRateLimit(
-  kv: KVNamespace,
-  key: string,
-  config: RateLimitConfig,
-): Promise<{ allowed: boolean; remaining: number; reset: number }> {
-  const now = Date.now();
+function windowEndMs(config: RateLimitConfig, now = Date.now()): number {
   const windowMs = config.window * 1000;
   const windowStart = Math.floor(now / windowMs) * windowMs;
-  const windowEnd = windowStart + windowMs;
+  return windowStart + windowMs;
+}
 
-  const counterKey = `ratelimit:${key}:${windowStart}`;
-  const current = await kv.get(counterKey);
+function getRateLimiter(env: Env, endpointKey: string): RateLimit | undefined {
+  switch (endpointKey) {
+    case "auth":
+      return env.RATE_LIMITER_AUTH;
+    case "ai":
+      return env.RATE_LIMITER_AI;
+    case "projects":
+      return env.RATE_LIMITER_PROJECTS;
+    case "admin":
+      return env.RATE_LIMITER_ADMIN;
+    default:
+      return env.RATE_LIMITER;
+  }
+}
 
-  const count = current ? parseInt(current, 10) : 0;
+async function checkRateLimitWithBinding(
+  limiter: RateLimit,
+  rateLimitKey: string,
+  config: RateLimitConfig,
+): Promise<RateLimitResult> {
+  const reset = windowEndMs(config);
+  const { success } = await limiter.limit({ key: rateLimitKey });
+  return {
+    allowed: success,
+    remaining: success ? null : 0,
+    reset,
+  };
+}
+
+async function checkRateLimitWithCache(
+  config: RateLimitConfig,
+  storageKey: string,
+): Promise<RateLimitResult> {
+  const now = Date.now();
+  const reset = windowEndMs(config, now);
+
+  if (typeof caches === "undefined") {
+    return {
+      allowed: true,
+      remaining: null,
+      reset,
+    };
+  }
+
+  const cache = await caches.open(CACHE_NAME);
+  const request = new Request(`https://rate-limit.local/${storageKey}`);
+  const cached = await cache.match(request);
+  const count = cached ? parseInt(await cached.text(), 10) : 0;
 
   if (count >= config.requests) {
     return {
       allowed: false,
       remaining: 0,
-      reset: windowEnd,
+      reset,
     };
   }
 
   const newCount = count + 1;
-  await kv.put(counterKey, newCount.toString(), {
-    expirationTtl: config.window,
-  });
+  await cache.put(
+    request,
+    new Response(newCount.toString(), {
+      headers: {
+        "Cache-Control": `max-age=${config.window}`,
+      },
+    }),
+  );
 
   return {
     allowed: true,
-    remaining: config.requests - newCount,
-    reset: windowEnd,
+    remaining: Math.max(0, config.requests - newCount),
+    reset,
   };
+}
+
+function applyRateLimitHeaders(
+  c: Context<AppContext, string, Record<string, unknown>>,
+  config: RateLimitConfig,
+  result: RateLimitResult,
+): void {
+  c.header("X-RateLimit-Limit", config.requests.toString());
+  if (result.remaining !== null) {
+    c.header("X-RateLimit-Remaining", result.remaining.toString());
+  }
+  c.header("X-RateLimit-Reset", result.reset.toString());
+}
+
+export function shouldSkipRateLimit(
+  c: Context<AppContext, string, Record<string, unknown>>,
+): boolean {
+  if (c.req.method === "OPTIONS") {
+    return true;
+  }
+
+  let path = c.req.path;
+  try {
+    path = new URL(c.req.url).pathname;
+  } catch {
+    // keep c.req.path
+  }
+
+  return path === "/" || path === "/health";
 }
 
 export const rateLimitMiddleware = createMiddleware<AppContext>(
   async (c, next) => {
-    const endpointKey = getEndpointKey(c.req.url);
-    const config = DEFAULT_LIMITS[endpointKey] || DEFAULT_LIMITS.default;
+    if (shouldSkipRateLimit(c)) {
+      return await next();
+    }
 
-    // Check for admin bypass
+    const endpointKey = getEndpointKey(c.req.url);
+    const config = DEFAULT_LIMITS[endpointKey] ?? DEFAULT_LIMITS.default;
+
     const apiKey = c.req.header("X-API-Key");
     if (apiKey) {
       const adminKeys = c.env.ADMIN_API_KEYS?.split(",") || [];
@@ -110,29 +193,29 @@ export const rateLimitMiddleware = createMiddleware<AppContext>(
         console.log("[Rate Limit] Admin API key bypass");
         c.header("X-RateLimit-Limit", config.requests.toString());
         c.header("X-RateLimit-Remaining", config.requests.toString());
-        c.header(
-          "X-RateLimit-Reset",
-          (Date.now() + config.window * 1000).toString(),
-        );
+        c.header("X-RateLimit-Reset", windowEndMs(config).toString());
         return await next();
       }
     }
 
     const clientKey = getClientIdentifier(c);
-    const kv = c.env.RATE_LIMIT_KV;
+    const rateLimitKey = `${endpointKey}:${clientKey}`;
+    const windowIndex = Math.floor(Date.now() / (config.window * 1000));
 
-    if (!kv) {
+    const limiter = getRateLimiter(c.env, endpointKey);
+    let result: RateLimitResult;
+
+    if (limiter) {
+      result = await checkRateLimitWithBinding(limiter, rateLimitKey, config);
+    } else {
       console.warn(
-        "[Rate Limit] KV namespace not configured, skipping rate limit",
+        "[Rate Limit] Rate Limit binding not configured, using Cache API fallback",
       );
-      return await next();
+      const storageKey = `ratelimit:${rateLimitKey}:${windowIndex}`;
+      result = await checkRateLimitWithCache(config, storageKey);
     }
 
-    const result = await checkRateLimit(kv, clientKey, config);
-
-    c.header("X-RateLimit-Limit", config.requests.toString());
-    c.header("X-RateLimit-Remaining", result.remaining.toString());
-    c.header("X-RateLimit-Reset", result.reset.toString());
+    applyRateLimitHeaders(c, config, result);
 
     if (!result.allowed) {
       console.log(
@@ -150,8 +233,12 @@ export const rateLimitMiddleware = createMiddleware<AppContext>(
       );
     }
 
+    const remainingLog =
+      result.remaining === null
+        ? "n/a"
+        : `${result.remaining}/${config.requests}`;
     console.log(
-      `[Rate Limit] Allowed request from ${clientKey} to ${c.req.url} (${result.remaining}/${config.requests} remaining)`,
+      `[Rate Limit] Allowed request from ${clientKey} to ${c.req.url} (${remainingLog} remaining)`,
     );
 
     return await next();

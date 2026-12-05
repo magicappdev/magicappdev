@@ -46,8 +46,14 @@ export interface Env {
   ADMIN_API_KEYS?: string;
   /** Cloudflare Turnstile secret key for CAPTCHA verification */
   TURNSTILE_SECRET_KEY?: string;
-  /** Rate limiting KV namespace */
+  /** OAuth session storage (not used for request rate counters) */
   RATE_LIMIT_KV?: KVNamespace;
+  /** Workers Rate Limiting bindings — one per endpoint category */
+  RATE_LIMITER?: RateLimit;
+  RATE_LIMITER_AUTH?: RateLimit;
+  RATE_LIMITER_AI?: RateLimit;
+  RATE_LIMITER_PROJECTS?: RateLimit;
+  RATE_LIMITER_ADMIN?: RateLimit;
 }
 
 /** App context variables */
