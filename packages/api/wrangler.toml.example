@@ -1,0 +1,48 @@
+# Copy to wrangler.toml (gitignored locally) and fill in account-specific IDs.
+# Rate limits use Workers Rate Limiting bindings (free, no KV writes per request).
+# namespace_id values must be unique positive integers per binding on your account.
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 100
+  period = 60
+
+[[ratelimits]]
+name = "RATE_LIMITER_AUTH"
+namespace_id = "1002"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[ratelimits]]
+name = "RATE_LIMITER_AI"
+namespace_id = "1003"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "RATE_LIMITER_PROJECTS"
+namespace_id = "1004"
+
+  [ratelimits.simple]
+  limit = 50
+  period = 60
+
+[[ratelimits]]
+name = "RATE_LIMITER_ADMIN"
+namespace_id = "1005"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+# OAuth sessions only — not used for per-request rate limit counters.
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "your_kv_namespace_id"

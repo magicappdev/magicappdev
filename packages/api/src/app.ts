@@ -59,7 +59,7 @@ export function createApp() {
     }),
   );
 
-  // Rate limiting middleware (applies to all routes)
+  // Rate limiting (skipped for /, /health, and OPTIONS in middleware)
   app.use("*", rateLimitMiddleware);
 
   // Structured request logging middleware

@@ -1,7 +1,14 @@
+import {
+  rateLimitMiddleware,
+  shouldSkipRateLimit,
+} from "../middlewares/rate-limit.js";
 import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
-import { rateLimitMiddleware } from "../middlewares/rate-limit.js";
 import type { AppContext } from "../types.js";
 import { Hono } from "hono";
+
+type MockRateLimit = {
+  limit: ReturnType<typeof vi.fn>;
+};
 
 type MockKV = {
   get: ReturnType<typeof vi.fn>;
@@ -9,17 +16,48 @@ type MockKV = {
 };
 
 function createMockKV(): MockKV {
-  const store = new Map<string, string>();
   return {
-    get: vi.fn(async (key: string) => store.get(key) ?? null),
-    put: vi.fn(async (key: string, value: string) => {
-      store.set(key, value);
-    }),
+    get: vi.fn(),
+    put: vi.fn(),
   };
 }
 
-function setupApp(overrides: Record<string, unknown> = {}) {
+function createMockRateLimiters(limits: {
+  default: number;
+  auth: number;
+  admin: number;
+}) {
+  const makeLimiter = (max: number): MockRateLimit => {
+    const counts = new Map<string, number>();
+    return {
+      limit: vi.fn(async ({ key }: { key: string }) => {
+        const next = (counts.get(key) ?? 0) + 1;
+        counts.set(key, next);
+        return { success: next <= max };
+      }),
+    };
+  };
+
+  return {
+    RATE_LIMITER: makeLimiter(limits.default),
+    RATE_LIMITER_AUTH: makeLimiter(limits.auth),
+    RATE_LIMITER_AI: makeLimiter(limits.default),
+    RATE_LIMITER_PROJECTS: makeLimiter(limits.default),
+    RATE_LIMITER_ADMIN: makeLimiter(limits.admin),
+  };
+}
+
+function setupApp(
+  overrides: Record<string, unknown> = {},
+  options: { withRateLimiters?: boolean } = { withRateLimiters: true },
+) {
   const mockKv = createMockKV();
+  const mockLimiters = createMockRateLimiters({
+    default: 100,
+    auth: 10,
+    admin: 30,
+  });
+
   const app = new Hono<AppContext>();
 
   app.use("*", async (c, next) => {
@@ -31,17 +69,33 @@ function setupApp(overrides: Record<string, unknown> = {}) {
       RATE_LIMIT_KV:
         mockKv as unknown as AppContext["Bindings"]["RATE_LIMIT_KV"],
       ADMIN_API_KEYS: "",
+      ...(options.withRateLimiters
+        ? {
+            RATE_LIMITER:
+              mockLimiters.RATE_LIMITER as unknown as AppContext["Bindings"]["RATE_LIMITER"],
+            RATE_LIMITER_AUTH:
+              mockLimiters.RATE_LIMITER_AUTH as unknown as AppContext["Bindings"]["RATE_LIMITER_AUTH"],
+            RATE_LIMITER_AI:
+              mockLimiters.RATE_LIMITER_AI as unknown as AppContext["Bindings"]["RATE_LIMITER_AI"],
+            RATE_LIMITER_PROJECTS:
+              mockLimiters.RATE_LIMITER_PROJECTS as unknown as AppContext["Bindings"]["RATE_LIMITER_PROJECTS"],
+            RATE_LIMITER_ADMIN:
+              mockLimiters.RATE_LIMITER_ADMIN as unknown as AppContext["Bindings"]["RATE_LIMITER_ADMIN"],
+          }
+        : {}),
       ...overrides,
     } as AppContext["Bindings"];
     await next();
   });
 
   app.use("*", rateLimitMiddleware);
+  app.get("/", c => c.json({ status: "ok" }));
+  app.get("/health", c => c.json({ status: "healthy" }));
   app.get("/test", c => c.json({ success: true }));
   app.post("/auth/login", c => c.json({ success: true }));
   app.get("/admin/test", c => c.json({ success: true }));
 
-  return { app, mockKv };
+  return { app, mockKv, mockLimiters };
 }
 
 describe("rateLimitMiddleware", () => {
@@ -103,8 +157,35 @@ describe("rateLimitMiddleware", () => {
     expect(res.headers.get("X-RateLimit-Reset")).not.toBeNull();
   });
 
-  it("skips rate limiting when KV is not configured", async () => {
-    const { app } = setupApp({ RATE_LIMIT_KV: undefined });
+  it("does not write rate-limit counters to KV", async () => {
+    const { app, mockKv } = setupApp();
+    await app.request("/test", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    expect(mockKv.put).not.toHaveBeenCalled();
+    expect(mockKv.get).not.toHaveBeenCalled();
+  });
+
+  it("skips rate limiting for /health", async () => {
+    const { app, mockLimiters } = setupApp();
+    for (let i = 0; i < 200; i++) {
+      const res = await app.request("/health", { method: "GET" });
+      expect(res.status).toBe(200);
+    }
+    expect(mockLimiters.RATE_LIMITER.limit).not.toHaveBeenCalled();
+  });
+
+  it("skips rate limiting for OPTIONS requests", async () => {
+    const { app, mockLimiters } = setupApp();
+    const res = await app.request("/test", { method: "OPTIONS" });
+    expect(res.status).toBe(404);
+    expect(mockLimiters.RATE_LIMITER.limit).not.toHaveBeenCalled();
+  });
+
+  it("uses Cache API fallback when bindings are missing", async () => {
+    const { app } = setupApp({}, { withRateLimiters: false });
     const res = await app.request("/test", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
@@ -147,5 +228,19 @@ describe("rateLimitMiddleware", () => {
       });
       expect(res.status).toBe(200);
     }
+  });
+});
+
+describe("shouldSkipRateLimit", () => {
+  it("returns true for health and root paths", () => {
+    const c = {
+      req: {
+        method: "GET",
+        path: "/health",
+        url: "http://localhost/health",
+      },
+    } as Parameters<typeof shouldSkipRateLimit>[0];
+
+    expect(shouldSkipRateLimit(c)).toBe(true);
   });
 });
