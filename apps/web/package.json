@@ -16,7 +16,8 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
     "test": "vitest run",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "cf-typegen": "cf workers types"
   },
   "dependencies": {
     "@cloudflare/kumo": "^2.13.2",
@@ -42,6 +43,7 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/react": "^16.3.3",
@@ -52,6 +54,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.5.4",
+    "cf": "^1.4.0",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.27",
     "rimraf": "^6.0.1",
