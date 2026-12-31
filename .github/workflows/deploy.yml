@@ -1,8 +1,12 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main]
+  # Manual only: automatic deployment on push to main is intentionally
+  # disabled. Start a deploy explicitly via "Actions -> Deploy -> Run
+  # workflow", or locally with the deploy scripts (see
+  # docs/DEPLOYMENT_GUIDE.md). CI and Mobile CI still run automatically
+  # on pushes and pull requests — they never deploy.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -10,7 +14,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
