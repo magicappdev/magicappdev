@@ -3,7 +3,7 @@ import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 export const userAiKeys = sqliteTable("user_ai_keys", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
-  provider: text("provider").notNull(), // 'openai' | 'anthropic' | 'deepseek' | 'groq' | 'custom'
+  provider: text("provider").notNull(), // 'openai' | 'anthropic' | 'deepseek' | 'groq' | 'openrouter' | 'gemini' | 'opencode' | 'custom'
   apiKey: text("api_key").notNull(),
   baseUrl: text("base_url"),
   modelName: text("model_name"),

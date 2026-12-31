@@ -69,6 +69,7 @@ export interface Project {
   config: ProjectConfig;
   githubUrl?: string;
   deploymentUrl?: string;
+  shareEnabled?: boolean;
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }

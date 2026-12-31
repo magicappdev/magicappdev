@@ -56,17 +56,21 @@ export { ErrorCodes, ErrorMessages, type ErrorCode } from "./errors";
 
 export {
   BYOK_DEFAULT_MODELS,
+  BYOK_PROVIDER_BASE_URLS,
   DEFAULT_WORKERS_AI_CHAT_MODEL,
   EMBEDDING_MODEL,
   MODEL_CATALOG,
   MODEL_ROUTE_ALIASES,
+  SUPPORTED_BYOK_PROVIDERS,
   WORKERS_AI_MODELS,
   WORKERS_AI_ROUTES,
   extractWorkersAiText,
+  getByokBaseUrl,
   getByokDefaultModel,
   isWorkersAiRoute,
   resolveWorkersAiModel,
   type ByokProvider,
   type ModelCatalogEntry,
+  type SupportedByokProvider,
   type WorkersAiRoute,
 } from "./models";

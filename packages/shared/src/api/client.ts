@@ -73,6 +73,39 @@ export interface LogsStats {
   byLevel: Record<string, number>;
 }
 
+/** Owner view of a project's share state. Never contains a token. */
+export interface ProjectShareStatus {
+  enabled: boolean;
+  hasShareToken: boolean;
+  shareTokenCreatedAt: string | null;
+}
+
+/** Returned exactly once when sharing is enabled or rotated. */
+export interface ProjectShareTokenResult extends ProjectShareStatus {
+  shareToken?: string;
+  sharePath?: string;
+}
+
+/** Public read-only snapshot served without authentication. */
+export interface PublicSharedProject {
+  project: {
+    name: string;
+    slug: string;
+    description: string | null;
+    status: string;
+    framework: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  files: Array<{
+    path: string;
+    language: string;
+    size: number;
+    content: string;
+  }>;
+  readOnly: true;
+}
+
 export class ApiClient {
   private accessToken: string | null = null;
   private refreshTokenValue: string | null = null;
@@ -321,6 +354,33 @@ export class ApiClient {
 
   async deleteProject(id: string): Promise<void> {
     await this.unwrap<void>(`/projects/${id}`, { method: "DELETE" });
+  }
+
+  async getProjectShare(id: string): Promise<ProjectShareStatus> {
+    return this.unwrap<ProjectShareStatus>(`/projects/${id}/share`);
+  }
+
+  async setProjectShareEnabled(
+    id: string,
+    enabled: boolean,
+  ): Promise<ProjectShareTokenResult> {
+    return this.unwrap<ProjectShareTokenResult>(`/projects/${id}/share`, {
+      method: "POST",
+      body: JSON.stringify({ enabled }),
+    });
+  }
+
+  async rotateProjectShareToken(id: string): Promise<ProjectShareTokenResult> {
+    return this.unwrap<ProjectShareTokenResult>(
+      `/projects/${id}/share/rotate`,
+      { method: "POST", body: JSON.stringify({}) },
+    );
+  }
+
+  async getPublicSharedProject(token: string): Promise<PublicSharedProject> {
+    return this.unwrap<PublicSharedProject>(
+      `/public/share/${encodeURIComponent(token)}`,
+    );
   }
 
   async updateProject(
