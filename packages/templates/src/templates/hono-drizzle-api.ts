@@ -72,7 +72,7 @@ export const honoApiTemplate: Template = {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "hono": "^4.3.0",
+    "hono": "^5.0.7",
     "drizzle": "~0.36.0",
     "drizzle-orm": "~0.36.0"
   },

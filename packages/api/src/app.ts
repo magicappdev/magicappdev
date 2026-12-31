@@ -130,8 +130,13 @@ export function createApp() {
 
   // Public routes
   app.post("/contact", async c => {
-    const { name, email, subject, message, turnstileToken } =
-      await c.req.json();
+    const { name, email, subject, message, turnstileToken } = await c.req.json<{
+      name: string;
+      email: string;
+      subject: string;
+      message: string;
+      turnstileToken?: string;
+    }>();
 
     if (
       c.env.TURNSTILE_SECRET_KEY &&
