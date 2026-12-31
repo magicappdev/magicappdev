@@ -28,6 +28,21 @@ export interface ToolCall {
   timestamp: number;
 }
 
+/**
+ * Human-readable summary of a tool call, shown on the approval card so the
+ * user can decide without parsing raw JSON parameters.
+ */
+export interface ToolCallSummary {
+  /** One-line description of what the tool will do. */
+  summary: string;
+  /** Project files the tool will read, write, or delete. */
+  affectedFiles: string[];
+  /** Shell command for `runCommand`, when present. */
+  command?: string;
+  /** Truncated file content / error text for write-like tools. */
+  contentPreview?: string;
+}
+
 export interface PendingApproval {
   id: string;
   agentId: string;
@@ -36,11 +51,19 @@ export interface PendingApproval {
   tool: string;
   parameters: Record<string, unknown>;
   description: string;
+  /** Structured summary for the approval UI (see `summarizeToolCall`). */
+  summary: string;
+  affectedFiles: string[];
+  command?: string;
+  contentPreview?: string;
   timestamp: number;
   status: "pending" | "approved" | "rejected";
   approvedBy?: string;
   approvedAt?: number;
 }
+
+/** Maximum characters of file content embedded in an approval summary. */
+export const APPROVAL_CONTENT_PREVIEW_LIMIT = 2000;
 
 /**
  * Available tools for the MagicAgent
@@ -482,6 +505,191 @@ export function generateApprovalId(): string {
   return `approval_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
 }
 
+function stringParam(
+  parameters: Record<string, unknown>,
+  key: string,
+): string | undefined {
+  const value = parameters[key];
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function truncatePreview(text: string): string {
+  if (text.length <= APPROVAL_CONTENT_PREVIEW_LIMIT) return text;
+  return `${text.slice(0, APPROVAL_CONTENT_PREVIEW_LIMIT)}\n… (truncated)`;
+}
+
+interface BatchFileEntry {
+  path?: unknown;
+  content?: unknown;
+}
+
+/**
+ * Summarize a tool call for the approval card: what happens, which files are
+ * affected, and — for writes and commands — a preview of the content/command.
+ * Unknown tools fall back to any `path`/`filePath` parameter they carry.
+ */
+export function summarizeToolCall(
+  toolName: string,
+  parameters: Record<string, unknown>,
+): ToolCallSummary {
+  const tool = getTool(toolName);
+  const path = stringParam(parameters, "path");
+  const filePath = stringParam(parameters, "filePath");
+
+  switch (toolName) {
+    case "writeFile": {
+      const content = stringParam(parameters, "content") ?? "";
+      return {
+        summary: path ? `Write ${path}` : "Write a file",
+        affectedFiles: path ? [path] : [],
+        contentPreview: content ? truncatePreview(content) : undefined,
+      };
+    }
+    case "batchWriteFiles": {
+      const files = Array.isArray(parameters.files)
+        ? (parameters.files as BatchFileEntry[])
+        : [];
+      const affectedFiles = files
+        .map(f => (typeof f.path === "string" ? f.path : undefined))
+        .filter((p): p is string => Boolean(p));
+      const joined = files
+        .map(f =>
+          typeof f.path === "string"
+            ? `--- ${f.path} ---\n${typeof f.content === "string" ? f.content : ""}`
+            : "",
+        )
+        .filter(Boolean)
+        .join("\n\n");
+      return {
+        summary:
+          affectedFiles.length > 0
+            ? `Write ${affectedFiles.length} file${affectedFiles.length === 1 ? "" : "s"}: ${affectedFiles.join(", ")}`
+            : "Write multiple files",
+        affectedFiles,
+        contentPreview: joined ? truncatePreview(joined) : undefined,
+      };
+    }
+    case "deleteFile":
+      return {
+        summary: path ? `Delete ${path}` : "Delete a file",
+        affectedFiles: path ? [path] : [],
+      };
+    case "readFile":
+      return {
+        summary: path ? `Read ${path}` : "Read a file",
+        affectedFiles: path ? [path] : [],
+      };
+    case "runCommand": {
+      const command = stringParam(parameters, "command") ?? "";
+      const cwd = stringParam(parameters, "cwd");
+      return {
+        summary: command
+          ? `Run command: ${command}${cwd ? ` (in ${cwd})` : ""}`
+          : "Run a command",
+        affectedFiles: [],
+        command: command || undefined,
+      };
+    }
+    case "patchError": {
+      const errorMessage = stringParam(parameters, "errorMessage") ?? "";
+      const stackTrace = stringParam(parameters, "stackTrace") ?? "";
+      const errorText = [errorMessage, stackTrace].filter(Boolean).join("\n");
+      return {
+        summary: filePath ? `Fix error in ${filePath}` : "Fix preview error",
+        affectedFiles: filePath ? [filePath] : [],
+        contentPreview: errorText ? truncatePreview(errorText) : undefined,
+      };
+    }
+    case "generateComponent": {
+      const name = stringParam(parameters, "name");
+      const directory = stringParam(parameters, "directory");
+      const target = name
+        ? directory
+          ? `${directory}/${name}`
+          : name
+        : undefined;
+      return {
+        summary: target
+          ? `Generate component ${target}`
+          : "Generate a component",
+        affectedFiles: target ? [target] : [],
+      };
+    }
+    case "generateMultiFileProject": {
+      const projectName = stringParam(parameters, "projectName");
+      const templateSlug = stringParam(parameters, "templateSlug");
+      return {
+        summary: projectName
+          ? `Generate project "${projectName}" from template ${templateSlug ?? "unknown"}`
+          : "Generate a multi-file project",
+        affectedFiles: [],
+      };
+    }
+    case "mcpCallTool": {
+      const connectionName = stringParam(parameters, "connectionName");
+      const calledTool = stringParam(parameters, "toolName");
+      return {
+        summary:
+          calledTool && connectionName
+            ? `Call ${calledTool} on ${connectionName}`
+            : "Call an MCP tool",
+        affectedFiles: [],
+      };
+    }
+    case "mcpConnect": {
+      const url = stringParam(parameters, "url");
+      const serverName = stringParam(parameters, "name");
+      return {
+        summary: url
+          ? `Connect MCP server ${serverName ?? url}`
+          : "Connect an MCP server",
+        affectedFiles: [],
+        command: url,
+      };
+    }
+    default: {
+      const affected = path ?? filePath;
+      return {
+        summary: tool ? tool.description : `Unknown tool: ${toolName}`,
+        affectedFiles: affected ? [affected] : [],
+        command: stringParam(parameters, "command"),
+      };
+    }
+  }
+}
+
+export interface ApprovalDecision {
+  approval: PendingApproval;
+  /** True only when a still-pending approval was just approved. */
+  shouldExecute: boolean;
+  /** True when the approval had already been decided earlier. */
+  alreadyDecided: boolean;
+}
+
+/**
+ * Apply an approve/reject decision to a pending approval.
+ *
+ * Guarantees: a rejected approval never executes (`shouldExecute: false`),
+ * and an already-decided approval can never be (re-)executed, so duplicate
+ * or late approval messages cannot run a tool twice — or at all.
+ */
+export function resolveApprovalDecision(
+  approval: PendingApproval,
+  approved: boolean,
+  userId?: string,
+): ApprovalDecision {
+  if (approval.status !== "pending") {
+    return { approval, shouldExecute: false, alreadyDecided: true };
+  }
+  const updated: PendingApproval = {
+    ...approval,
+    status: approved ? "approved" : "rejected",
+    approvedBy: userId,
+    approvedAt: Date.now(),
+  };
+  return { approval: updated, shouldExecute: approved, alreadyDecided: false };
+}
+
 /**
  * Create a pending approval request
  */
@@ -492,6 +700,7 @@ export function createPendingApproval(
   userId?: string,
 ): PendingApproval {
   const tool = getTool(toolCall.tool);
+  const summary = summarizeToolCall(toolCall.tool, toolCall.parameters);
 
   return {
     id: generateApprovalId(),
@@ -503,6 +712,10 @@ export function createPendingApproval(
     description: tool
       ? `${tool.description} with parameters: ${JSON.stringify(toolCall.parameters)}`
       : `Unknown tool: ${toolCall.tool}`,
+    summary: summary.summary,
+    affectedFiles: summary.affectedFiles,
+    command: summary.command,
+    contentPreview: summary.contentPreview,
     timestamp: Date.now(),
     status: "pending",
   };
