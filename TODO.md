@@ -56,6 +56,7 @@
 - [x] **Web-Beta Auth Hardening**: API accepts Bearer tokens only (query-string `?token=` rejected, mobile ZIP download sends the header); request logs redact sensitive query parameters (token, sessionId, OAuth code, …)
 - [x] **Contact Form Removed**: the form only logged submissions and faked success; `POST /contact` now answers 410 and the web contact page links e-mail + GitHub Issues
 - [x] **Manual-Only Deploys Documented**: `deploy.yml` is `workflow_dispatch`-only; `packages/api/wrangler.toml.example` and `docs/DEPLOYMENT_GUIDE.md` list all bindings and secrets verified against the code
+- [x] **Local production deploy of `c82ab46`** (2026-12-31): `migrate:prod` no-op, then API `c3f026ed-f71b-4b37-8f34-6b57b384fb5d`, agent `cc592174-9f89-4c47-b869-98a6b22a801a`, llmchat `5c3e8714-2c27-4934-82b4-0a7aa64c57c2`, web `6b59fafb-93d0-4605-9b1f-26f49b56e875`. Smoke: `/health` 200, `POST /contact` 410, `/ai/models?token=` 401, live contact page shows e-mail/GitHub Issues. `AI_KEY_ENCRYPTION_SECRET` set after D1 `user_ai_keys` count was 0.
 
 ### CLI Chat Connection Fix (P1)
 
@@ -226,6 +227,17 @@ There are no `version:*` scripts and no `scripts/sync-version.js` in
 - [ ] Create interactive API documentation page
 - [ ] Document authentication flows
 - [ ] Add example requests/responses
+
+### Cloudflare CLI
+
+- [ ] Migrate Wrangler → `cf` CLI (`cf` 1.4.0 is installed globally via Bun and authenticated). Keep `wrangler.toml` / `wrangler.jsonc` until a worker deploys via `cf` and smokes green. Dry-run findings from 2026-12-31 (`cf migrate --dry-run`, nothing written):
+  - `packages/api/wrangler.toml`: would write `cloudflare.config.ts`, `package.json`, root `bun.lock`; install `cf` + `@cloudflare/vite-plugin`; Hono 5.0.7 is not officially supported.
+  - `packages/agent/wrangler.toml`: detected as Static (not Agents); Durable Object bindings `MagicAgent` / `IssueReviewer` / `FeatureSuggester` need `cloudflare:workers` exports follow-up.
+  - `packages/llmchat/wrangler.jsonc`: would also write `wrangler.config.ts`; package `build` would become `cf build`.
+  - `apps/web/wrangler.toml`: misdetected as Hono (root Hono dep); would install `@cloudflare/vite-plugin`.
+  - `packages/database/wrangler.toml`: dry-run exit 1 — `d1_databases.0.migrations_dir` requires manual migration. Database package is not a Worker; do not rewrite its `migrate:*` scripts to `cf deploy`/`cf dev`.
+- [ ] Fix `scripts/deploy.ps1`: add the llmchat deploy step and `llmchat` to the `-Only` ValidateSet so `bun run deploy:all` matches `.github/workflows/deploy.yml`.
+- [ ] Point local Worker deploy scripts at PATH/`bunx wrangler` instead of `npx wrangler` — root `devEngines.packageManager` is Bun, so `npx` fails with `EBADDEVENGINES`.
 
 ---
 

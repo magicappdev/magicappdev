@@ -55,6 +55,7 @@ that tracker are preserved below.
 - [x] CI gates: format check, Expo dependency check, mobile `check`, llmchat deploy.
 - [x] Production smoke: GitHub OAuth, `/ai/models` registry payload, `/ai/chat`, llmchat SSE, agent WebSocket.
 - [ ] BYOK write round-trip on an account that has a real provider key (GET currently returns an empty list).
+- [x] 2026-12-31 local full-parity deploy of `c82ab46` (build → `migrate:prod` no-op → API/agent/llmchat/web). Smoke: `/health` 200, `POST /contact` 410, query-string token on `/ai/models` 401, live `/contact` shows e-mail and GitHub Issues. Authenticated `/ai/models` and chat/codegen remain user-run.
 
 ### Docs
 
@@ -76,7 +77,9 @@ that tracker are preserved below.
 - [ ] Global search across projects and templates; project sharing links.
 - [ ] BYOK expansion: OpenRouter / Gemini providers; embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.
 - [ ] Mobile: Expo push notifications, offline project cache, Android deep-link reliability.
-- [ ] Set production `AI_GATEWAY_ID` and `AI_KEY_ENCRYPTION_SECRET` if still unset (secrets table verified against the code in `docs/DEPLOYMENT_GUIDE.md`; `AI_GATEWAY_ID` is optional, `AI_KEY_ENCRYPTION_SECRET` falls back to `JWT_SECRET`).
+- [x] Production `AI_KEY_ENCRYPTION_SECRET` set on 2026-12-31 after a read-only D1 count showed zero `user_ai_keys` rows (safe vs the JWT fallback). `TURNSTILE_SECRET_KEY` left unset.
+- [ ] Set production `AI_GATEWAY_ID` if Workers AI gateway routing is wanted (optional; unset = call Workers AI directly).
+- [ ] Migrate Wrangler → `cf` CLI after evaluating the 2026-12-31 `cf migrate --dry-run` spike (`cf` 1.4.0 global via Bun). Keep Wrangler canonical until a worker deploys via `cf` and smokes green; database `migrations_dir` needs a manual path.
 - [x] Production web `VITE_AGENT_URL` points at `https://magicappdev-agent.magicappdev.workers.dev`.
 
 ---

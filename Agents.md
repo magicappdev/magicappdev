@@ -513,6 +513,7 @@ Always run from the repo root with Bun:
 ## Gotchas
 
 - Use `bunx expo install --fix`, not `npx expo install --fix` (`devEngines` is Bun).
+- Local Worker deploys should use PATH `wrangler` or `bunx wrangler`; `npx wrangler` fails with `EBADDEVENGINES` because the package manager is Bun.
 - `expo-doctor` npm-explain checks fail in this Bun workspace; treat those three failures as non-blocking.
 - Mobile lint ignores live in root `bunfig.toml` `[lint]`: `dist/`, `dist-web/`, `dist-android/`, `android/`, and `.expo`.
 - `bun fmt`, `bun lint`, and `bun check` require Bun 1.5+. CI pins `1.5.0`.
@@ -524,7 +525,7 @@ Always run from the repo root with Bun:
 
 ## Current work
 
-See `docs/roadmap.md`. Revival phases 0–4 landed; remaining Now items are user-run device smoke and a BYOK write round-trip.
+See `docs/roadmap.md`. Revival phases 0–4 landed and `c82ab46` was deployed locally on 2026-12-31; remaining Now items are user-run device smoke and a BYOK write round-trip. Wrangler → `cf` CLI migration is a Next item.
 
 ## Learned preferences
 

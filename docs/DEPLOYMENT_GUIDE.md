@@ -118,6 +118,25 @@ Prefer deploying locally with the commands above when you already have
 Wrangler authenticated; use the manual workflow only as a clean-room
 alternative.
 
+`scripts/deploy.ps1` (`bun run deploy:all`) currently skips llmchat and
+has no `llmchat` value in `-Only`. Until that script is updated, the
+manual sequence in sections 2–3 (migrations, then API, agent, llmchat,
+web) is authoritative and matches `deploy.yml`.
+
+On this Bun workspace, `npx wrangler` fails because root
+`devEngines.packageManager` is Bun. Local deploys should call the PATH
+`wrangler` binary (or `bunx wrangler`).
+
+### Pending: Wrangler → cf CLI migration
+
+`cf` 1.4.0 is installed globally via Bun and authenticated. A read-only
+`cf migrate --dry-run` spike ran on 2026-12-31 for the API, agent,
+llmchat, web, and database configs. Wrangler `4.177.0` remains the
+canonical deploy CLI until a worker is migrated, deployed via `cf`, and
+smoked green. Do not drop the gitignored Wrangler files yet. The
+database dry-run exited because D1 `migrations_dir` needs a manual
+migration; `packages/database` is not a Worker.
+
 ## 5. Verification
 
 Run the same gates CI runs, from the repo root:
