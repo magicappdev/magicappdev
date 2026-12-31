@@ -2,13 +2,13 @@
 
 ## Overview
 
-The `@magicappdev/web` application is the primary Next.js-based interface for MagicAppDev, providing a full-featured web experience for no-code app building, AI chat, and project management.
+The `@magicappdev/web` application is the primary Vite + React Router interface for MagicAppDev, providing a full-featured web experience for no-code app building, AI chat, and project management.
 
 ## Tech Stack
 
-- **Framework**: Next.js (App/Pages router hybrid)
-- **Styling**: Tailwind CSS
-- **UI Components**: Shadcn/UI (Radix UI)
+- **Framework**: Vite 8 + React Router 7
+- **Styling**: Tailwind CSS 4
+- **UI Components**: Radix UI themes and local components
 - **State Management**: React Context API
 - **API Client**: `@magicappdev/shared` ApiClient
 - **Runtime**: Cloudflare Workers / Pages
@@ -31,7 +31,7 @@ The `@magicappdev/web` application is the primary Next.js-based interface for Ma
 
 ## Implementation Steps & Progress
 
-- [x] Next.js application structure setup.
+- [x] Vite + React Router application structure setup.
 - [x] Real-time AI Chat streaming implementation.
 - [x] GitHub OAuth integration.
 - [x] Responsive layout with Tailwind CSS.
@@ -39,7 +39,7 @@ The `@magicappdev/web` application is the primary Next.js-based interface for Ma
 - [x] Live UI preview for generated code via LivePreviewPanel.
 - [x] E2E testing with Playwright configured and in CI.
 - [x] Agent-driven project wizard flow.
-- [ ] Migrate fully to Cloudflare Workers (Next-on-Pages).
+- [x] Deploy as a Cloudflare Workers static-assets SPA.
 - [ ] Add collaborative editing features.
 
 ## Usage Guidelines
@@ -50,7 +50,6 @@ The `@magicappdev/web` application is the primary Next.js-based interface for Ma
 
 ## Next Steps
 
-- Migrate fully to Cloudflare Workers (Next-on-Pages).
 - Add collaborative editing features.
 - Integrate with `@magicappdev/agent` for advanced scaffolding previews.
 - Add more comprehensive user settings and profile management.

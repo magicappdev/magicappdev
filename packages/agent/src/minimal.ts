@@ -8,6 +8,10 @@
  * - Dynamic prompts based on project files, errors, and commands
  */
 
+import {
+  WORKERS_AI_MODELS,
+  extractWorkersAiText,
+} from "@magicappdev/shared/constants";
 import { DurableObject } from "cloudflare:workers";
 
 export interface Env {
@@ -30,10 +34,6 @@ export interface WorkerAi {
       stream?: boolean;
     },
   ): Promise<WorkerAiResponse | ReadableStream>;
-}
-
-interface AiStreamChunk {
-  response?: string;
 }
 
 interface StoredMessage {
@@ -84,7 +84,7 @@ interface SessionData {
   title: string;
 }
 
-const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const DEFAULT_MODEL = WORKERS_AI_MODELS.chat;
 const MAX_HISTORY_MESSAGES = 20;
 const MAX_CONTEXT_FILES = 20;
 
@@ -446,7 +446,13 @@ export class MagicAgent extends DurableObject {
         return;
       }
 
-      if (data.type !== "chat" || !data.content) {
+      if (data.type !== "chat") {
+        // Control frames from the web client (approvals, session sync) are
+        // handled by the full MagicAgent worker. Ignore them here.
+        return;
+      }
+
+      if (!data.content) {
         server.send(
           JSON.stringify({ type: "error", message: "Expected chat message" }),
         );
@@ -503,13 +509,14 @@ export class MagicAgent extends DurableObject {
             const jsonData = line.slice(6);
             if (jsonData === "[DONE]") break;
             try {
-              const parsed = JSON.parse(jsonData) as AiStreamChunk;
-              if (parsed.response) {
-                fullResponse += parsed.response;
+              const parsed = JSON.parse(jsonData) as unknown;
+              const chunk = extractWorkersAiText(parsed);
+              if (chunk) {
+                fullResponse += chunk;
                 server.send(
                   JSON.stringify({
                     type: "chat_chunk",
-                    content: parsed.response,
+                    content: chunk,
                   }),
                 );
               }

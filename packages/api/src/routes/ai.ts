@@ -2,6 +2,13 @@
  * AI routes for chat and code generation
  */
 
+import {
+  DEFAULT_WORKERS_AI_CHAT_MODEL,
+  EMBEDDING_MODEL,
+  MODEL_CATALOG,
+  extractWorkersAiText,
+  getByokDefaultModel,
+} from "@magicappdev/shared/constants";
 import { getEncryptionSecret } from "../utils/secrets.js";
 import { decryptApiKey } from "../utils/encryption.js";
 import { userAiKeys } from "@magicappdev/database";
@@ -90,11 +97,7 @@ aiRoutes.post("/chat", async c => {
                   ? "https://zen.opencode.ai/v1"
                   : "https://api.openai.com/v1");
       const targetModel =
-        model ||
-        userKeyRecord.modelName ||
-        (activeProvider === "anthropic"
-          ? "claude-3-5-sonnet-20241022"
-          : "gpt-4o");
+        model || userKeyRecord.modelName || getByokDefaultModel(activeProvider);
 
       if (activeProvider === "anthropic") {
         const anthropicRes = await fetch(`${baseUrl}/messages`, {
@@ -211,7 +214,7 @@ aiRoutes.post("/chat", async c => {
     // Use Workers AI by default
     if (provider === "workers-ai") {
       const response = await c.env.AI.run(
-        model || "@cf/meta/llama-3.1-8b-instruct-fp8",
+        model || DEFAULT_WORKERS_AI_CHAT_MODEL,
         {
           messages: messages.map(m => ({
             role: m.role,
@@ -244,13 +247,12 @@ aiRoutes.post("/chat", async c => {
       }
 
       // Non-streaming response
-      const result = response as { response: string };
       return c.json({
         success: true,
         data: {
           message: {
             role: "assistant" as const,
-            content: result.response,
+            content: extractWorkersAiText(response),
           },
         },
       });
@@ -304,69 +306,7 @@ aiRoutes.get("/models", async c => {
   return c.json({
     success: true,
     data: {
-      models: [
-        {
-          id: "@cf/meta/llama-3.1-8b-instruct-fp8",
-          name: "Llama 3.1 8B Instruct (FP8)",
-          provider: "workers-ai",
-          description: "Meta's Llama 3.1 8B model for general chat",
-        },
-        {
-          id: "@cf/meta/llama-3.3-70b-instruct-fp8",
-          name: "Llama 3.3 70B Instruct (FP8)",
-          provider: "workers-ai",
-          description: "Meta's Llama 3.3 70B model for complex tasks",
-        },
-        {
-          id: "@cf/meta/llama-3.2-3b-instruct",
-          name: "Llama 3.2 3B Instruct",
-          provider: "workers-ai",
-          description: "Meta's Llama 3.2 3B model for fast inference",
-        },
-        {
-          id: "@cf/qwen/qwen2.5-coder-32b-instruct",
-          name: "Qwen 2.5 Coder 32B Instruct",
-          provider: "workers-ai",
-          description: "Qwen's code-specialized 32B model",
-        },
-        {
-          id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-          name: "DeepSeek R1 Distill Qwen 32B",
-          provider: "workers-ai",
-          description: "DeepSeek R1 reasoning model on Workers AI",
-        },
-        {
-          id: "opencode-zen-default",
-          name: "Opencode Zen (Auto-Fetch)",
-          provider: "opencode",
-          description: "Opencode Zen smart proxy & aggregator (BYOK)",
-        },
-        {
-          id: "gpt-4o",
-          name: "GPT-4o (BYOK)",
-          provider: "openai",
-          description: "OpenAI GPT-4o model (Requires BYOK API key)",
-        },
-        {
-          id: "claude-3-5-sonnet-20241022",
-          name: "Claude 3.5 Sonnet (BYOK)",
-          provider: "anthropic",
-          description: "Anthropic Claude 3.5 Sonnet (Requires BYOK API key)",
-        },
-        {
-          id: "deepseek-chat",
-          name: "DeepSeek Chat (BYOK)",
-          provider: "deepseek",
-          description: "DeepSeek V3 / R1 (Requires BYOK API key)",
-        },
-        {
-          id: "llama-3.3-70b-versatile",
-          name: "Groq Llama 3.3 70B (BYOK)",
-          provider: "groq",
-          description: "Groq Llama 3.3 (Requires BYOK API key)",
-        },
-        ...dynamicModels,
-      ],
+      models: [...MODEL_CATALOG, ...dynamicModels],
     },
   });
 });
@@ -376,7 +316,7 @@ aiRoutes.post("/embeddings", async c => {
   const body = await c.req.json<{ text: string | string[] }>();
 
   try {
-    const response = await c.env.AI.run("@cf/baai/bge-base-en-v1.5", {
+    const response = await c.env.AI.run(EMBEDDING_MODEL, {
       text: body.text,
     });
 

@@ -1,6 +1,6 @@
 name = "magicappdev-agent-minimal"
 main = "src/minimal.ts"
-compatibility_date = "2025-10-08"
+compatibility_date = "2026-12-30"
 compatibility_flags = ["nodejs_compat"]
 account_id = "e563b0da9d2f6f181f519f78a63e1c94"
 

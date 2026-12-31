@@ -130,9 +130,20 @@ export interface Deployment {
   completedAt?: Timestamp;
 }
 
-/** AI Provider type */
-export type AIProviderType =
-  "openai" | "anthropic" | "deepseek" | "groq" | "custom";
+/** Canonical AI provider union used across API, BYOK, and chat. */
+export type AiProvider =
+  | "workers-ai"
+  | "openai"
+  | "anthropic"
+  | "deepseek"
+  | "groq"
+  | "opencode"
+  | "custom"
+  | "gemini"
+  | "openrouter";
+
+/** AI Provider type — BYOK providers that can store a user API key. */
+export type AIProviderType = Exclude<AiProvider, "workers-ai">;
 
 /** User AI Key */
 export interface UserAiKey {

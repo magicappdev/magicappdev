@@ -75,6 +75,8 @@ packages/axiom-cloudflare-workers/.dev.vars.example
 apps/mobile/.idea
 # Ionic/Capacitor build artifacts
 apps/mobile/dist/
+apps/mobile/dist-android/
+apps/mobile/dist-web/
 apps/mobile/.capacitor/
 # Mobile app
 apps/mobile/node_modules/

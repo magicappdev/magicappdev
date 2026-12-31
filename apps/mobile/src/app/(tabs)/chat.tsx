@@ -15,6 +15,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "../../context/ThemeContext";
 import { api, API_BASE_URL, secureStorage } from "../../lib/api";
+import {
+  DEFAULT_WORKERS_AI_CHAT_MODEL,
+  MODEL_CATALOG,
+} from "@magicappdev/shared/constants";
 import { getPromptPresets, type PromptPreset } from "@magicappdev/shared/utils";
 import { useAgentConnection, useAgentMessages } from "../../lib/agent-websocket";
 import * as Sharing from "expo-sharing";
@@ -72,13 +76,10 @@ export default function ChatScreen() {
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [models, setModels] = useState<AIModel[]>([
-    { id: "@cf/meta/llama-3.3-70b-instruct-fp8", name: "Llama 3.3 70B (Workers AI)", provider: "workers-ai" },
-    { id: "opencode-zen-default", name: "Opencode Zen", provider: "opencode" },
-    { id: "gpt-4o", name: "GPT-4o (BYOK)", provider: "openai" },
-    { id: "claude-3-5-sonnet-20241022", name: "Claude 3.5 Sonnet (BYOK)", provider: "anthropic" },
-  ]);
-  const [selectedModel, setSelectedModel] = useState("@cf/meta/llama-3.3-70b-instruct-fp8");
+  const [models, setModels] = useState<AIModel[]>(MODEL_CATALOG);
+  const [selectedModel, setSelectedModel] = useState<string>(
+    DEFAULT_WORKERS_AI_CHAT_MODEL,
+  );
   const [showModelPicker, setShowModelPicker] = useState(false);
   const [promptPresets, setPromptPresets] = useState<PromptPreset[]>([]);
   const [presetSeed, setPresetSeed] = useState(() => Date.now());
@@ -98,12 +99,16 @@ export default function ChatScreen() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`${API_BASE_URL}/ai/models`, { signal: controller.signal })
-      .then(res => res.json())
-      .then((data: { success?: boolean; data?: { models?: AIModel[] } }) => {
-        if (data?.success && data?.data?.models) {
-          setModels(data.data.models);
-        }
+    api
+      .unwrap<{ models: AIModel[] }>("/ai/models")
+      .then(data => {
+        if (controller.signal.aborted || !data.models?.length) return;
+        setModels(data.models);
+        setSelectedModel(current =>
+          data.models.some(model => model.id === current)
+            ? current
+            : data.models[0].id,
+        );
       })
       .catch(() => {});
     return () => controller.abort();

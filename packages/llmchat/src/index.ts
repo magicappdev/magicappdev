@@ -8,11 +8,12 @@
  *
  * @license MIT
  */
+import { DEFAULT_WORKERS_AI_CHAT_MODEL } from "@magicappdev/shared/constants";
 import { Env, ChatMessage } from "./types";
 
 // Model ID for Workers AI model
 // https://developers.cloudflare.com/workers-ai/models/
-const MODEL_ID = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL_ID = DEFAULT_WORKERS_AI_CHAT_MODEL;
 
 // Default system prompt
 const SYSTEM_PROMPT =

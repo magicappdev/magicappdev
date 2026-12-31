@@ -23,8 +23,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Install Expo CLI
-        run: npm install -g expo-cli
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -34,17 +36,52 @@ jobs:
           ndk: "26.1.10909125"
           cache: false
 
-      - name: Build APK
+      - name: Export Android bundle
         run: |
           cd apps/mobile
-          npx expo export --platform android --output-dir dist
+          bunx expo export --platform android --output-dir dist
+
+      - name: EAS production build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        working-directory: apps/mobile
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "Skipping EAS build because EXPO_TOKEN is not set"
+            exit 0
+          fi
+          bunx eas-cli build --profile production --platform android --non-interactive --no-wait
+
+      - name: Build APK
+        working-directory: apps/mobile
+        run: |
+          if [ ! -d android ]; then
+            echo "Skipping local Gradle APK build; android/ is generated with expo prebuild"
+            exit 0
+          fi
           cd android
           ./gradlew assembleDebug --no-daemon
+
+      - name: EAS Update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        working-directory: apps/mobile
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "Skipping EAS Update because EXPO_TOKEN is not set"
+            exit 0
+          fi
+          bunx eas-cli update --channel production --message "Release ${{ github.ref_name }}" --non-interactive
 
       - name: Locate APK
         id: apk
         run: |
-          APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/debug -name "*.apk" -print -quit)
+          APK_PATH=$(find apps/mobile/android/app/build/outputs/apk/debug -name "*.apk" -print -quit 2>/dev/null || true)
+          if [ -z "$APK_PATH" ]; then
+            echo "No local APK found; skipping GitHub Release APK attach"
+            echo "apk_path=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "apk_path=$APK_PATH" >> "$GITHUB_OUTPUT"
           echo "apk_name=$(basename $APK_PATH)" >> "$GITHUB_OUTPUT"
           echo "Found APK: $APK_PATH"

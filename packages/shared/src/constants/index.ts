@@ -53,3 +53,20 @@ export {
 } from "./paths";
 
 export { ErrorCodes, ErrorMessages, type ErrorCode } from "./errors";
+
+export {
+  BYOK_DEFAULT_MODELS,
+  DEFAULT_WORKERS_AI_CHAT_MODEL,
+  EMBEDDING_MODEL,
+  MODEL_CATALOG,
+  MODEL_ROUTE_ALIASES,
+  WORKERS_AI_MODELS,
+  WORKERS_AI_ROUTES,
+  extractWorkersAiText,
+  getByokDefaultModel,
+  isWorkersAiRoute,
+  resolveWorkersAiModel,
+  type ByokProvider,
+  type ModelCatalogEntry,
+  type WorkersAiRoute,
+} from "./models";
