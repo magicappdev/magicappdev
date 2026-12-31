@@ -68,7 +68,7 @@ export const cfWorkersApiTemplate: Template = {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "hono": "^4.6.14"
+    "hono": "^5.0.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20241218.0",

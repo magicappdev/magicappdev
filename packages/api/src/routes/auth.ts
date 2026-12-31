@@ -94,7 +94,12 @@ authRoutes.get("/check-session", async c => {
 
 // Manual Register
 authRoutes.post("/register", async c => {
-  const { email, password, name, turnstileToken } = await c.req.json();
+  const { email, password, name, turnstileToken } = await c.req.json<{
+    email?: string;
+    password?: string;
+    name?: string;
+    turnstileToken?: string;
+  }>();
   if (!email || !password || !name) {
     return c.json(
       {
@@ -162,7 +167,11 @@ authRoutes.post("/register", async c => {
 
 // Manual Login
 authRoutes.post("/login", async c => {
-  const { email, password, turnstileToken } = await c.req.json();
+  const { email, password, turnstileToken } = await c.req.json<{
+    email?: string;
+    password?: string;
+    turnstileToken?: string;
+  }>();
   if (!email || !password) {
     return c.json(
       {

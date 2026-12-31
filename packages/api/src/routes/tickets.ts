@@ -88,7 +88,10 @@ ticketsRoutes.get("/:id", async c => {
 ticketsRoutes.post("/", async c => {
   const userId = c.get("userId") as string;
   const db = c.get("db");
-  const { subject, message } = await c.req.json();
+  const { subject, message } = await c.req.json<{
+    subject?: string;
+    message?: string;
+  }>();
 
   if (!subject || !message) {
     return c.json({ error: "Subject and message are required" }, 400);
@@ -111,10 +114,19 @@ ticketsRoutes.patch("/:id", async c => {
   const userRole = c.get("userRole");
   const db = c.get("db");
   const ticketId = c.req.param("id");
-  const { status } = await c.req.json();
+  const { status } = await c.req.json<{ status?: string }>();
 
   if (userRole !== "admin") {
     return c.json({ error: "Forbidden" }, 403);
+  }
+
+  if (
+    status !== "open" &&
+    status !== "in_progress" &&
+    status !== "resolved" &&
+    status !== "closed"
+  ) {
+    return c.json({ error: "Invalid status" }, 400);
   }
 
   await db
