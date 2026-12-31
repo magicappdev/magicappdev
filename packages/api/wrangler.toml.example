@@ -2,7 +2,7 @@
 # fill in the account-specific IDs. Full walkthrough: docs/DEPLOYMENT_GUIDE.md
 #
 # Secrets are NOT stored in this file. Set them per environment with
-# `npx wrangler secret put <NAME>`:
+# `bunx wrangler secret put <NAME>`:
 #   JWT_SECRET                  required — auth returns 500 without it
 #   AI_KEY_ENCRYPTION_SECRET    required for BYOK AI keys; falls back to
 #                               JWT_SECRET when unset (set a distinct value

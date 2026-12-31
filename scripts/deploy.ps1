@@ -6,10 +6,11 @@
 #   ./scripts/deploy.ps1                  # Deploy everything
 #   ./scripts/deploy.ps1 -SkipMigrations  # Skip D1 migrations
 #   ./scripts/deploy.ps1 -Only api        # Deploy only the API
+#   ./scripts/deploy.ps1 -Only llmchat    # Deploy only llmchat
 
 param(
     [switch]$SkipMigrations,
-    [ValidateSet("api", "web", "agent", "all")]
+    [ValidateSet("api", "agent", "llmchat", "web", "all")]
     [string]$Only = "all"
 )
 
@@ -80,16 +81,23 @@ if ($Only -eq "all" -or $Only -eq "api") {
     }
 }
 
-# ── 4. Deploy Web ──────────────────────────────────────────────────────────────
-if ($Only -eq "all" -or $Only -eq "web") {
-    Run "Deploy Web -> app.magicappdev.workers.dev" "$Root\apps\web" {
+# ── 4. Deploy Agent ────────────────────────────────────────────────────────────
+if ($Only -eq "all" -or $Only -eq "agent") {
+    Run "Deploy Agent -> magicappdev-agent" "$Root\packages\agent" {
         bun run deploy
     }
 }
 
-# ── 5. Deploy Agent ────────────────────────────────────────────────────────────
-if ($Only -eq "all" -or $Only -eq "agent") {
-    Run "Deploy Agent -> magicappdev-agent" "$Root\packages\agent" {
+# ── 5. Deploy LLMChat ──────────────────────────────────────────────────────────
+if ($Only -eq "all" -or $Only -eq "llmchat") {
+    Run "Deploy LLMChat -> magicappllmchat" "$Root\packages\llmchat" {
+        bun run deploy
+    }
+}
+
+# ── 6. Deploy Web ──────────────────────────────────────────────────────────────
+if ($Only -eq "all" -or $Only -eq "web") {
+    Run "Deploy Web -> app.magicappdev.workers.dev" "$Root\apps\web" {
         bun run deploy
     }
 }

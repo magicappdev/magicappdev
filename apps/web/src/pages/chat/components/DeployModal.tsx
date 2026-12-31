@@ -67,7 +67,7 @@ export function DeployModal({ project, onClose }: DeployModalProps) {
               CLI Deploy
             </p>
             <pre className="text-xs text-green-400 bg-black/60 rounded-lg p-3 overflow-x-auto leading-relaxed">
-              {`cd ${project.projectName}\nnpx wrangler deploy`}
+              {`cd ${project.projectName}\nbunx wrangler deploy`}
             </pre>
           </div>
         </div>

@@ -7,8 +7,8 @@
   "main": "src/index.ts",
   "scripts": {
     "build": "tsc -p tsconfig.lib.json",
-    "deploy": "npx wrangler deploy -c wrangler.toml",
-    "dev": "npx wrangler dev -c wrangler.toml --persist-to ../../.wrangler/state",
+    "deploy": "bunx wrangler deploy -c wrangler.toml",
+    "dev": "bunx wrangler dev -c wrangler.toml --persist-to ../../.wrangler/state",
     "lint": "bun lint",
     "lint:fix": "bun lint --fix",
     "test": "vitest run --passWithNoTests",

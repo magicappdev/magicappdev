@@ -24,8 +24,8 @@ physical device by the developer — never from CI).
 Create the D1 database and the KV namespace once per account:
 
 ```bash
-npx wrangler d1 create magicappdev-db
-npx wrangler kv namespace create RATE_LIMIT_KV
+bunx wrangler d1 create magicappdev-db
+bunx wrangler kv namespace create RATE_LIMIT_KV
 ```
 
 Then apply the Drizzle migrations from `packages/database` (it uses its
@@ -54,7 +54,7 @@ and the five Workers Rate Limiting bindings (`RATE_LIMITER`,
 ### Secrets
 
 Secrets are never stored in `wrangler.toml` or the repo. Set each one
-with `npx wrangler secret put <NAME>` (from `packages/api`). This list is
+with `bunx wrangler secret put <NAME>` (from `packages/api`). This list is
 verified against `packages/api/src/types.ts` and the actual `c.env.*`
 reads in the API source:
 
@@ -80,7 +80,7 @@ into `packages/api/.dev.vars` (gitignored) and run `bun run dev`.
 
 ```bash
 cd packages/api
-npx wrangler deploy --dry-run   # validate first
+bunx wrangler deploy --dry-run   # validate first
 bun run deploy
 ```
 
@@ -118,14 +118,13 @@ Prefer deploying locally with the commands above when you already have
 Wrangler authenticated; use the manual workflow only as a clean-room
 alternative.
 
-`scripts/deploy.ps1` (`bun run deploy:all`) currently skips llmchat and
-has no `llmchat` value in `-Only`. Until that script is updated, the
-manual sequence in sections 2–3 (migrations, then API, agent, llmchat,
-web) is authoritative and matches `deploy.yml`.
+`scripts/deploy.ps1` (`bun run deploy:all`) matches `deploy.yml`: D1
+migrations, then API, agent, llmchat, and web. Use
+`-Only <api|agent|llmchat|web>` to deploy a single worker.
 
 On this Bun workspace, `npx wrangler` fails because root
-`devEngines.packageManager` is Bun. Local deploys should call the PATH
-`wrangler` binary (or `bunx wrangler`).
+`devEngines.packageManager` is Bun, so the package scripts call
+`bunx wrangler` (the pinned `wrangler` dependency) instead.
 
 ### Pending: Wrangler → cf CLI migration
 
@@ -161,7 +160,7 @@ curl -H "Authorization: Bearer <user-access-token>" \
 
 ## 6. Rollback
 
-- Single worker: `npx wrangler rollback` in that worker's directory.
+- Single worker: `bunx wrangler rollback` in that worker's directory.
 - Code change: `git revert <commit>` on `main`, then redeploy manually
   as above. Never force-push to `main`.
 - Database: migrations are additive; fix forward with a new migration

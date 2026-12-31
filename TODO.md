@@ -236,8 +236,8 @@ There are no `version:*` scripts and no `scripts/sync-version.js` in
   - `packages/llmchat/wrangler.jsonc`: would also write `wrangler.config.ts`; package `build` would become `cf build`.
   - `apps/web/wrangler.toml`: misdetected as Hono (root Hono dep); would install `@cloudflare/vite-plugin`.
   - `packages/database/wrangler.toml`: dry-run exit 1 — `d1_databases.0.migrations_dir` requires manual migration. Database package is not a Worker; do not rewrite its `migrate:*` scripts to `cf deploy`/`cf dev`.
-- [ ] Fix `scripts/deploy.ps1`: add the llmchat deploy step and `llmchat` to the `-Only` ValidateSet so `bun run deploy:all` matches `.github/workflows/deploy.yml`.
-- [ ] Point local Worker deploy scripts at PATH/`bunx wrangler` instead of `npx wrangler` — root `devEngines.packageManager` is Bun, so `npx` fails with `EBADDEVENGINES`.
+- [x] Fixed `scripts/deploy.ps1` (2026-12-31): added the llmchat deploy step and `llmchat` to the `-Only` ValidateSet, and reordered steps to match `.github/workflows/deploy.yml` (migrations → API → agent → llmchat → web) so `bun run deploy:all` matches the workflow.
+- [x] Pointed Worker package scripts at `bunx wrangler` instead of `npx wrangler` (2026-12-31) — root `devEngines.packageManager` is Bun, so `npx` fails with `EBADDEVENGINES`. Covers `deploy`/`dev`/`migrate:*`/`check:all` scripts in api, agent, llmchat, web, and database, plus the live docs/snippets (`docs/DEPLOYMENT_GUIDE.md`, `README.md`, `wrangler.toml.example`, `DeployModal.tsx`); historical docs/plans were left untouched.
 
 ---
 

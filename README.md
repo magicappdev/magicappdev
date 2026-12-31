@@ -299,7 +299,7 @@ bun run deploy
 ```
 
 Set the required secrets (`JWT_SECRET`, `AI_KEY_ENCRYPTION_SECRET`, …)
-with `npx wrangler secret put <NAME>` — see
+with `bunx wrangler secret put <NAME>` — see
 [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for the full list,
 bindings, verification, and rollback steps.
 
@@ -320,7 +320,7 @@ bun run deploy
 
 ### Error Messages and Solutions
 
-- **`AUTH_CONFIG_ERROR`**: `JWT_SECRET` is not set on the API worker. Run `npx wrangler secret put JWT_SECRET` in `packages/api`.
+- **`AUTH_CONFIG_ERROR`**: `JWT_SECRET` is not set on the API worker. Run `bunx wrangler secret put JWT_SECRET` in `packages/api`.
 - **D1 binding missing in production**: Copy `packages/api/wrangler.toml.example` to `wrangler.toml`, fill in the D1/KV IDs, and redeploy. There is no `DATABASE_URL` — the database is the `DB` D1 binding.
 - **`Error: Build Failed`**: Check the console output for specific errors and address them accordingly.
 
