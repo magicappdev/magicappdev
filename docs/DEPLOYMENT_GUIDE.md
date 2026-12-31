@@ -173,6 +173,26 @@ unauthenticated `/ai/models` returning 401 (JWT secret intact on the new
 version). Rollback remains `bunx wrangler rollback` or
 `bunx wrangler deploy -c wrangler.toml` in `packages/api`.
 
+Agent pilot #4 (2026-12-31, branch `cursor/cf-agent-pilot`): `cf migrate`
+detected Framework Static, but the generated `cloudflare.config.ts` kept
+`entrypoint: "src/index.ts"` with no assets and no Vite plugin. Literal
+`accountId` and the D1 id were removed (D1 stays bound by name
+`magicappdev-db`). KV `AI_CACHE` keeps the existing namespace id because
+cf cannot bind KV by name. Durable Objects are expressed as sqlite
+`exports` for `MagicAgent`, `IssueReviewer`, and `FeatureSuggester`, with
+matching `bindings.durableObject` entries so existing `env.*` routing
+keeps working. `cf build` delegated to Wrangler. Dry-run matched Wrangler
+(3182.34 KiB / gzip 615.06 KiB upload; same DO, KV, D1, AI, and
+`ENVIRONMENT` bindings). A real `cf deploy` (tag `cf-agent-pilot`)
+replaced prod; smoke passed (`GET /` 200, `GET /api/reviewer/global` 200,
+WebSocket `/agents/magic-agent/default` 101). After a Worker is deployed
+with Durable Object `exports`, Cloudflare rejects a later deploy that
+uses the legacy `migrations` array, so rollback is
+`bunx wrangler rollback` to the previous version rather than
+`bunx wrangler deploy -c wrangler.toml`. Agent `tsconfig.json`
+does not include generated `.cloudflare/types`, because those types
+conflict with the existing custom `WorkerAi` `Env` binding.
+
 ## 5. Verification
 
 Run the same gates CI runs, from the repo root:
