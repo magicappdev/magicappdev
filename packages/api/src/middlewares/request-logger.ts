@@ -5,6 +5,7 @@
 import { createMiddleware } from "hono/factory";
 
 import type { AppContext } from "../types.js";
+import { sanitizeUrlForLogging } from "../utils/redact-url.js";
 
 interface LogEntry {
   timestamp: string;
@@ -21,22 +22,13 @@ interface LogEntry {
   };
 }
 
-function sanitizeUrl(url: string): string {
-  try {
-    const parsed = new URL(url);
-    return `${parsed.pathname}${parsed.search}`;
-  } catch {
-    return url;
-  }
-}
-
 export const requestLoggerMiddleware = createMiddleware<AppContext>(
   async (c, next) => {
     const start = Date.now();
     const entry: LogEntry = {
       timestamp: new Date().toISOString(),
       method: c.req.method,
-      url: sanitizeUrl(c.req.url),
+      url: sanitizeUrlForLogging(c.req.url),
       userAgent: c.req.header("User-Agent") || undefined,
       ip: c.req.header("CF-Connecting-IP") || undefined,
       userId: c.get("userId") || undefined,

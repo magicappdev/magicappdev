@@ -22,7 +22,6 @@ import { projectsRoutes } from "./routes/projects.js";
 import { searchRoutes } from "./routes/search.js";
 import { ticketsRoutes } from "./routes/tickets.js";
 import type { AppContext } from "./types.js";
-import { verifyTurnstile } from "./utils/turnstile.js";
 
 /** Create the Hono app */
 export function createApp() {
@@ -130,27 +129,24 @@ export function createApp() {
   app.route("/github", githubRoutes);
 
   // Public routes
-  app.post("/contact", async c => {
-    const { name, email, subject, message, turnstileToken } = await c.req.json<{
-      name: string;
-      email: string;
-      subject: string;
-      message: string;
-      turnstileToken?: string;
-    }>();
-
-    if (
-      c.env.TURNSTILE_SECRET_KEY &&
-      !(await verifyTurnstile(turnstileToken, c.env.TURNSTILE_SECRET_KEY))
-    ) {
-      return c.json({ error: "CAPTCHA verification failed" }, 400);
-    }
-
-    console.log(`Contact form submission from ${name} (${email}): ${subject}`);
-    console.log(`Message: ${message}`);
-    console.log(`Email would be sent to: dev.magicapp@gmail.com`);
-    return c.json({ success: true, message: "Message received" });
-  });
+  // The former contact form only logged submissions and pretended they were
+  // delivered — no message ever reached a human. It is removed; the web
+  // contact page now links to the real channels (e-mail and GitHub Issues).
+  // This explicit 410 keeps stale clients from receiving a fake success.
+  // See apps/web/src/pages/contact/page.tsx.
+  app.post("/contact", c =>
+    c.json(
+      {
+        success: false,
+        error: {
+          code: "CONTACT_FORM_REMOVED",
+          message:
+            "The contact form was removed. Please use the contact page for e-mail and GitHub Issues links.",
+        },
+      },
+      410,
+    ),
+  );
 
   // Error handling
   app.onError((err, c) => {
