@@ -5,7 +5,16 @@
  * Uses srcdoc + postMessage relay as lightweight fallback.
  */
 
-import { AlertCircle, Code2, Loader2, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  Code2,
+  Loader2,
+  Monitor,
+  RefreshCw,
+  Smartphone,
+  Tablet,
+  Wrench,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -22,12 +31,54 @@ interface ProjectFile {
   updatedAt: string;
 }
 
+export type LivePreviewDevice = "desktop" | "tablet" | "mobile";
+
+/** Payload forwarded to the agent's approval-gated `patchError` tool. */
+export interface PreviewPatchRequest {
+  errorMessage: string;
+  filePath: string;
+  errorType: string;
+  stackTrace: string;
+}
+
+interface PreviewErrorItem extends PreviewPatchRequest {
+  forwarded: boolean;
+}
+
 interface LivePreviewProps {
   projectId: string;
   files: ProjectFile[];
+  /**
+   * Called only after the user explicitly clicks "forward to agent" on a
+   * visible preview error. When omitted, the error is relayed via the
+   * `MAGICAPPDEV_IFRAME_ERROR` window event (workspace listener). Either way
+   * the agent still requires approval in the chat UI before patching.
+   */
+  onRequestPatch?: (request: PreviewPatchRequest) => void;
 }
 
-export function LivePreview({ files }: LivePreviewProps) {
+/**
+ * Viewport widths per device. Switching devices only resizes the wrapper —
+ * the iframe `srcDoc` is derived solely from `files`, so the preview is
+ * never reloaded (state/scroll inside the preview survives the switch).
+ */
+const DEVICE_WIDTHS: Record<LivePreviewDevice, string> = {
+  desktop: "100%",
+  tablet: "768px",
+  mobile: "375px",
+};
+
+const DEVICE_OPTIONS: Array<{
+  id: LivePreviewDevice;
+  label: string;
+  Icon: typeof Monitor;
+}> = [
+  { id: "desktop", label: "Desktop", Icon: Monitor },
+  { id: "tablet", label: "Tablet", Icon: Tablet },
+  { id: "mobile", label: "Mobile", Icon: Smartphone },
+];
+
+export function LivePreview({ files, onRequestPatch }: LivePreviewProps) {
   const [previewStatus, setPreviewStatus] = useState<
     "idle" | "loading" | "ready" | "error"
   >("idle");
@@ -39,6 +90,8 @@ export function LivePreview({ files }: LivePreviewProps) {
       timestamp: number;
     }>
   >([]);
+  const [device, setDevice] = useState<LivePreviewDevice>("desktop");
+  const [previewErrors, setPreviewErrors] = useState<PreviewErrorItem[]>([]);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const reloadTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -47,6 +100,11 @@ export function LivePreview({ files }: LivePreviewProps) {
   const previewHtml = useMemo(() => {
     return buildPreviewHtml(files);
   }, [files]);
+
+  // A new preview document makes errors from the previous one obsolete.
+  useEffect(() => {
+    setPreviewErrors([]);
+  }, [previewHtml]);
 
   // Auto-reload on file changes via postMessage
   useEffect(() => {
@@ -140,16 +198,24 @@ export function LivePreview({ files }: LivePreviewProps) {
           },
         ]);
       } else if (event.data.type === "MAGICAPPDEV_PREVIEW_ERROR") {
-        window.dispatchEvent(
-          new CustomEvent("MAGICAPPDEV_IFRAME_ERROR", {
-            detail: {
-              errorMessage: event.data.errorMessage || "Unknown error",
-              filePath: event.data.filePath || "unknown",
-              errorType: event.data.errorType || "runtime",
-              stackTrace: event.data.stackTrace || "",
-            },
-          }),
-        );
+        // Show the error in the preview UI only. Nothing is forwarded to the
+        // agent until the user clicks the forward button — and even then the
+        // agent's `patchError` still needs approval in the chat UI.
+        const item: PreviewErrorItem = {
+          errorMessage: event.data.errorMessage || "Unknown error",
+          filePath: event.data.filePath || "unknown",
+          errorType: event.data.errorType || "runtime",
+          stackTrace: event.data.stackTrace || "",
+          forwarded: false,
+        };
+        setPreviewErrors(prev => {
+          const fingerprint = (e: PreviewErrorItem) =>
+            `${e.errorMessage}|${e.filePath}|${e.errorType}`;
+          if (prev.some(e => fingerprint(e) === fingerprint(item))) {
+            return prev;
+          }
+          return [item, ...prev].slice(0, 5);
+        });
       } else if (event.data.type === "MAGICAPPDEV_PONG") {
         // Polling response received
       }
@@ -159,22 +225,97 @@ export function LivePreview({ files }: LivePreviewProps) {
     return () => window.removeEventListener("message", handleMessage);
   }, []);
 
+  /** Explicit user click: hand one visible error to the agent (approval-gated). */
+  const handleForwardError = (item: PreviewErrorItem) => {
+    if (item.forwarded) return;
+    const request: PreviewPatchRequest = {
+      errorMessage: item.errorMessage,
+      filePath: item.filePath,
+      errorType: item.errorType,
+      stackTrace: item.stackTrace,
+    };
+    if (onRequestPatch) {
+      onRequestPatch(request);
+    } else {
+      window.dispatchEvent(
+        new CustomEvent("MAGICAPPDEV_IFRAME_ERROR", { detail: request }),
+      );
+    }
+    setPreviewErrors(prev =>
+      prev.map(e =>
+        e === item ||
+        (e.errorMessage === item.errorMessage &&
+          e.filePath === item.filePath &&
+          e.errorType === item.errorType)
+          ? { ...e, forwarded: true }
+          : e,
+      ),
+    );
+  };
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Preview errors: visible, but only forwarded on explicit click */}
+      {previewErrors.length > 0 && (
+        <div
+          className="border-b border-error/30 bg-error/10 px-3 py-2 space-y-2"
+          role="alert"
+          aria-label="Preview errors"
+        >
+          {previewErrors.map((item, index) => (
+            <div
+              key={`${item.filePath}-${item.errorType}-${index}`}
+              className="flex flex-wrap items-start gap-2"
+            >
+              <AlertCircle size={16} className="mt-0.5 shrink-0 text-error" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-error break-words">
+                  {item.errorMessage}
+                </p>
+                <p className="text-xs text-foreground/60 break-words">
+                  <code>{item.filePath}</code> · {item.errorType}
+                  {item.forwarded
+                    ? " · Sent to agent — applying the fix still needs your approval in chat."
+                    : ""}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outlined"
+                disabled={item.forwarded}
+                onClick={() => handleForwardError(item)}
+              >
+                <Wrench size={14} className="mr-1" />
+                {item.forwarded ? "Sent to agent" : "Forward to agent fix"}
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Preview Content */}
-      <div className="flex-1 relative bg-background">
-        <iframe
-          ref={iframeRef}
-          srcDoc={previewHtml}
-          className="w-full h-full border-0"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-          onLoad={() => {
-            setPreviewStatus("ready");
-            lastFilesHashRef.current = hashFiles(files);
-            injectConsoleInterceptor();
-          }}
-          onError={() => setPreviewStatus("error")}
-        />
+      <div className="flex-1 relative bg-background overflow-auto">
+        {/* Device wrapper: resize only — the iframe (and its srcDoc) is untouched */}
+        <div className="flex h-full justify-center">
+          <div
+            className="h-full shrink-0"
+            style={{ width: DEVICE_WIDTHS[device], maxWidth: "100%" }}
+            data-device={device}
+          >
+            <iframe
+              ref={iframeRef}
+              srcDoc={previewHtml}
+              className="w-full h-full border-0"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              onLoad={() => {
+                setPreviewStatus("ready");
+                lastFilesHashRef.current = hashFiles(files);
+                injectConsoleInterceptor();
+              }}
+              onError={() => setPreviewStatus("error")}
+            />
+          </div>
+        </div>
 
         {/* Loading Overlay */}
         {previewStatus === "loading" && (
@@ -275,6 +416,26 @@ export function LivePreview({ files }: LivePreviewProps) {
           >
             <Code2 size={14} className="mr-1" /> Console
           </Button>
+          {/* Viewport switch: wrapper resize only, no iframe reload */}
+          <div
+            className="flex items-center gap-1"
+            role="group"
+            aria-label="Preview viewport"
+          >
+            {DEVICE_OPTIONS.map(({ id, label, Icon }) => (
+              <Button
+                key={id}
+                variant={device === id ? "filled" : "text"}
+                size="sm"
+                aria-label={`${label} viewport`}
+                aria-pressed={device === id}
+                title={`${label} viewport`}
+                onClick={() => setDevice(id)}
+              >
+                <Icon size={14} />
+              </Button>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center gap-1 text-xs text-foreground/40">

@@ -72,7 +72,7 @@ that tracker are preserved below.
 
 ## Next
 
-- [ ] Visual builder polish on LivePreview plus agent tool-approval UX (`packages/agent/src/tools.ts`).
+- [x] Visual builder polish on LivePreview plus agent tool-approval UX (`packages/agent/src/tools.ts`).
 - [ ] CLI `generate` end-to-end against the templates registry (old B2) plus `templates sync`.
 - [ ] Global search across projects and templates; project sharing links.
 - [ ] BYOK expansion: OpenRouter / Gemini providers; embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.

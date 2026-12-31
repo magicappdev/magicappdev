@@ -358,13 +358,42 @@ export default function ChatPage() {
         const approvals = Array.isArray(data.approvals)
           ? (data.approvals as PendingApproval[]).filter(a => a?.id)
           : [];
-        setPendingApprovals(approvals);
+        // The agent only sends still-pending approvals; keep locally decided
+        // ones visible with their final status.
+        setPendingApprovals(prev => {
+          const serverIds = new Set(approvals.map(a => a.id));
+          const completedLocal = prev.filter(
+            a =>
+              (a.status === "approved" || a.status === "rejected") &&
+              !serverIds.has(a.id),
+          );
+          return [...approvals, ...completedLocal];
+        });
       } else if (type === "approval_result") {
         const approvalId = data.approvalId as string | undefined;
         const approved = data.approved as boolean | undefined;
         const tool = data.tool as string | undefined;
         if (approvalId) {
-          setPendingApprovals(prev => prev.filter(a => a.id !== approvalId));
+          // Retain the decided approval (final status shown in the card
+          // list) instead of dropping it; keep at most 3 completed entries.
+          setPendingApprovals(prev => {
+            const target = prev.find(a => a.id === approvalId);
+            const rest = prev.filter(a => a.id !== approvalId);
+            if (!target) return rest;
+            const decided: PendingApproval = {
+              ...target,
+              ...(tool ? { tool } : {}),
+              status: approved ? "approved" : "rejected",
+              approvedAt: Date.now(),
+            };
+            const stillPending = rest.filter(
+              a => !a.status || a.status === "pending",
+            );
+            const completed = rest
+              .filter(a => a.status === "approved" || a.status === "rejected")
+              .slice(-2);
+            return [...stillPending, ...completed, decided];
+          });
           setRespondingIds(prev => {
             const next = new Set(prev);
             next.delete(approvalId);
@@ -488,11 +517,28 @@ export default function ChatPage() {
     const sweep = setInterval(() => {
       const now = Date.now();
       const stale = approvalsRef.current.filter(
-        a => now - a.timestamp > APPROVAL_TIMEOUT_MS,
+        a =>
+          (!a.status || a.status === "pending") &&
+          now - a.timestamp > APPROVAL_TIMEOUT_MS,
       );
       if (stale.length === 0) return;
       const staleIds = new Set(stale.map(a => a.id));
-      setPendingApprovals(prev => prev.filter(a => !staleIds.has(a.id)));
+      // Auto-rejected approvals stay visible with their final "Rejected"
+      // status instead of disappearing.
+      setPendingApprovals(prev => {
+        const marked = prev.map(a =>
+          staleIds.has(a.id)
+            ? { ...a, status: "rejected" as const, approvedAt: now }
+            : a,
+        );
+        const stillPending = marked.filter(
+          a => !a.status || a.status === "pending",
+        );
+        const completed = marked
+          .filter(a => a.status === "approved" || a.status === "rejected")
+          .slice(-3);
+        return [...stillPending, ...completed];
+      });
       for (const approval of stale) {
         sendRef.current({
           type: "reject_tool",
