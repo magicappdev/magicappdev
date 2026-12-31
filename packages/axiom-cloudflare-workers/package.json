@@ -13,11 +13,10 @@
   "scripts": {
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "format": "eslint src/ --fix",
-    "lint": "eslint src/"
+    "format": "bun fmt",
+    "lint": "bun lint"
   },
   "devDependencies": {
-    "eslint": "^10.17.0",
     "wrangler": "^4.177.0"
   },
   "engines": {

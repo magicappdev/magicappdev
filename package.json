@@ -15,13 +15,13 @@
     "packages/*"
   ],
   "engines": {
-    "bun": ">=1.3.0",
+    "bun": ">=1.5.0",
     "node": ">=22"
   },
   "devEngines": {
     "packageManager": {
       "name": "bun",
-      "version": "^1.4.0"
+      "version": "^1.5.0"
     }
   },
   "trustedDependencies": [
@@ -52,8 +52,8 @@
     "build:web": "turbo build --filter=@magicappdev/web",
     "changelog": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
     "verify:mark": "bun -e \"import { mkdirSync, writeFileSync } from 'fs'; mkdirSync('.pipeline', { recursive: true }); writeFileSync('.pipeline/last-verify.json', JSON.stringify({ passed: true, at: new Date().toISOString() }));\"",
-    "verify": "bun run check && bun run verify:mark",
-    "check": "turbo build lint typecheck test && bun run --filter=@magicappdev/mobile check",
+    "verify": "bun run check:all && bun run verify:mark",
+    "check:all": "turbo build lint typecheck test && bun run --filter=@magicappdev/mobile check:all",
     "clean": "turbo run clean && bun -e \"fs.rmSync('node_modules', { recursive: true, force: true })\"",
     "deploy:agent": "turbo run deploy --filter=@magicappdev/agent",
     "deploy:api": "turbo run deploy --filter=@magicappdev/api",
@@ -63,8 +63,8 @@
     "deploy:llm": "turbo run deploy --filter=@magicappdev/llmchat",
     "deploy:web": "turbo run deploy --filter=@magicappdev/web",
     "deploy:all": "powershell -F scripts/deploy.ps1",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "knip": "knip",
     "lint": "turbo lint",
     "lint:fix": "turbo lint:fix",
@@ -83,18 +83,11 @@
     "@conventional-changelog/git-client": "^3.1.2",
     "@types/node": "^26.4.1",
     "conventional-changelog": "^8.1.3",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "husky": "^9.1.7",
     "knip": "^6.34.0",
     "lint-staged": "^17.4.1",
-    "prettier": "^3.9.6",
-    "prettier-plugin-organize-imports": "^4.3.0",
-    "prettier-plugin-packagejson": "^3.0.2",
-    "prettier-plugin-sort-imports": "^1.8.11",
     "tslib": "^2.9.1",
-    "typescript": "5.9.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript": "7.1.2"
   },
   "overrides": {
     "@babel/core": "^7.29.1",

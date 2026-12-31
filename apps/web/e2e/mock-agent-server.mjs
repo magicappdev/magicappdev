@@ -5,8 +5,9 @@
  * - HTTP: http://localhost:8788/health  (Playwright health-check)
  */
 
-import { WebSocketServer } from "ws";
 import { createServer } from "http";
+
+import { WebSocketServer } from "ws";
 
 const PORT = 8788;
 const WS_PATH = "/agents/magic-agent/default";

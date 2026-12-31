@@ -5,10 +5,11 @@
  * Uses srcdoc + postMessage relay as lightweight fallback.
  */
 
-import { Loader2, RefreshCw, AlertCircle, Code2 } from "lucide-react";
-import { useState, useEffect, useRef, useMemo } from "react";
-import { Typography } from "@/components/ui/Typography";
+import { AlertCircle, Code2, Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import { Button } from "@/components/ui/Button";
+import { Typography } from "@/components/ui/Typography";
 
 interface ProjectFile {
   id: string;

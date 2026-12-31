@@ -2,31 +2,32 @@
  * Init command - Initialize a new MagicAppDev project
  */
 
+import { spawn } from "child_process";
+import * as path from "path";
+
+import { builtInTemplates, generateApp } from "@magicappdev/templates-engine";
+import { Command } from "commander";
+
 import {
-  promptProjectName,
   promptFramework,
+  promptPreferences,
+  promptProjectName,
+  promptSelect,
   promptStyling,
   promptTypeScript,
-  promptSelect,
-  promptPreferences,
 } from "../lib/prompts.js";
+import { withSpinner } from "../lib/spinner.js";
 import {
-  header,
-  logo,
-  success,
+  command,
+  divider,
   error,
+  header,
   info,
   keyValue,
-  command,
+  logo,
   newline,
-  divider,
+  success,
 } from "../lib/ui.js";
-import { builtInTemplates } from "@magicappdev/templates-engine";
-import { generateApp } from "@magicappdev/templates-engine";
-import { withSpinner } from "../lib/spinner.js";
-import { spawn } from "child_process";
-import { Command } from "commander";
-import * as path from "path";
 
 interface InitOptions {
   template?: string;

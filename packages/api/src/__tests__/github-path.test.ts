@@ -1,5 +1,6 @@
-import { normalizePath, sanitizePath } from "../routes/github.js";
 import { describe, expect, it } from "vitest";
+
+import { normalizePath, sanitizePath } from "../routes/github.js";
 
 describe("normalizePath", () => {
   it("resolves double-dot segments", () => {

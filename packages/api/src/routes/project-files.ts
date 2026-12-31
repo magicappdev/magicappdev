@@ -5,16 +5,19 @@
  */
 
 import {
-  projects,
-  projectFiles,
+  and,
+  desc,
+  eq,
   fileHistory,
-  type ProjectFile,
-  type NewProjectFile,
   type NewFileHistory,
+  type NewProjectFile,
+  type ProjectFile,
+  projectFiles,
+  projects,
 } from "@magicappdev/database";
-import { eq, and, desc } from "@magicappdev/database";
+import { type Context, Hono } from "hono";
+
 import type { AppContext } from "../types.js";
-import { Hono, type Context } from "hono";
 
 export const projectFilesRoutes = new Hono<AppContext>();
 

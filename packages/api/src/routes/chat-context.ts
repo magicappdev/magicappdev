@@ -6,17 +6,19 @@
  */
 
 import {
-  chatSessions,
   chatMessages,
-  projectFiles,
-  projectErrors,
-  projectCommands,
-  type NewChatSession,
+  chatSessions,
+  desc,
+  eq,
   type NewChatMessage,
+  type NewChatSession,
+  projectCommands,
+  projectErrors,
+  projectFiles,
 } from "@magicappdev/database";
-import { eq, desc } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const chatContextRoutes = new Hono<AppContext>();
 

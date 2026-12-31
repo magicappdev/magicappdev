@@ -2,10 +2,10 @@
  * Tickets routes
  */
 
-import { eq, desc } from "@magicappdev/database";
-import { tickets } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
+import { desc, eq, tickets } from "@magicappdev/database";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const ticketsRoutes = new Hono<AppContext>();
 

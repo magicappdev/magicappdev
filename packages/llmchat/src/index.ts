@@ -9,7 +9,8 @@
  * @license MIT
  */
 import { DEFAULT_WORKERS_AI_CHAT_MODEL } from "@magicappdev/shared/constants";
-import { Env, ChatMessage } from "./types";
+
+import { ChatMessage, Env } from "./types";
 
 // Model ID for Workers AI model
 // https://developers.cloudflare.com/workers-ai/models/

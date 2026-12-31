@@ -1,25 +1,26 @@
+import { Dialog } from "@cloudflare/kumo";
 import {
+  AlertCircle,
   ArrowLeft,
-  Settings,
-  ExternalLink,
-  Trash2,
   Calendar,
   Clock,
-  Shield,
+  ExternalLink,
   Globe,
   Loader2,
-  AlertCircle,
+  Settings,
+  Shield,
+  Trash2,
   X,
 } from "lucide-react";
-import { getProjects, type Project, deleteProject, api } from "@/lib/api";
-import { GitHubIcon as Github } from "@/components/ui/GitHubIcon";
-import { useNavigate, useParams } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
 import { useEffect, useState } from "react";
-import { Dialog } from "@cloudflare/kumo";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { GitHubIcon as Github } from "@/components/ui/GitHubIcon";
+import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
+import { api, deleteProject, getProjects, type Project } from "@/lib/api";
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();

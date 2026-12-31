@@ -5,9 +5,9 @@
  * This is needed for Node.js to resolve dependencies when using subpath exports
  */
 
+import fs from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
-import fs from "fs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

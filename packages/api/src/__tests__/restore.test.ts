@@ -3,10 +3,11 @@ import type {
   projectFiles,
   projects,
 } from "@magicappdev/database";
-import { projectFilesRoutes } from "../routes/project-files.js";
-import { describe, expect, it, vi } from "vitest";
-import type { AppContext } from "../types.js";
 import { Hono } from "hono";
+import { describe, expect, it, vi } from "vitest";
+
+import { projectFilesRoutes } from "../routes/project-files.js";
+import type { AppContext } from "../types.js";
 
 type Project = typeof projects.$inferSelect;
 type ProjectFile = typeof projectFiles.$inferSelect;

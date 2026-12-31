@@ -48,7 +48,7 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 ### Prerequisites
 
 - Node.js (v22 or higher)
-- Bun (v1.4 or higher; the build toolchain requires ^1.4 via `devEngines`)
+- Bun (v1.5 or higher; the build toolchain requires ^1.5 via `devEngines`)
 - Git
 
 ### Step-by-Step Installation

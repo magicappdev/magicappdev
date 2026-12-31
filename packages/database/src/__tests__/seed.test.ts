@@ -1,5 +1,6 @@
-import { generateSeedSQL, getTableList, buildResetSQL } from "../seed.js";
 import { describe, expect, it } from "vitest";
+
+import { buildResetSQL, generateSeedSQL, getTableList } from "../seed.js";
 
 describe("seed utilities", () => {
   describe("getTableList", () => {

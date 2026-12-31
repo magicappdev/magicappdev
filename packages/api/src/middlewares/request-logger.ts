@@ -3,6 +3,7 @@
  */
 
 import { createMiddleware } from "hono/factory";
+
 import type { AppContext } from "../types.js";
 
 interface LogEntry {

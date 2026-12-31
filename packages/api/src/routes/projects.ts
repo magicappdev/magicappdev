@@ -2,10 +2,18 @@
  * Projects routes
  */
 
-import { projects, PROJECT_STATUS } from "@magicappdev/database";
-import { and, desc, eq, like, or } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
+import {
+  and,
+  desc,
+  eq,
+  like,
+  or,
+  PROJECT_STATUS,
+  projects,
+} from "@magicappdev/database";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const projectsRoutes = new Hono<AppContext>();
 

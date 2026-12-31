@@ -2,19 +2,20 @@
  * AI routes for chat and code generation
  */
 
+import { userAiKeys } from "@magicappdev/database";
 import {
   DEFAULT_WORKERS_AI_CHAT_MODEL,
   EMBEDDING_MODEL,
-  MODEL_CATALOG,
   extractWorkersAiText,
   getByokDefaultModel,
+  MODEL_CATALOG,
 } from "@magicappdev/shared/constants";
-import { getEncryptionSecret } from "../utils/secrets.js";
-import { decryptApiKey } from "../utils/encryption.js";
-import { userAiKeys } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
+import { decryptApiKey } from "../utils/encryption.js";
+import { getEncryptionSecret } from "../utils/secrets.js";
 
 export const aiRoutes = new Hono<AppContext>();
 

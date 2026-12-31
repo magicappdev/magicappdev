@@ -1,6 +1,7 @@
-import { useParams, useNavigate } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
 import { ArrowLeft, Settings } from "lucide-react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { Typography } from "@/components/ui/Typography";
 
 export default function ProjectSettingsPage() {
   const { id } = useParams<{ id: string }>();

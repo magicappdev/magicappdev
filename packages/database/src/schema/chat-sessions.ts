@@ -3,6 +3,7 @@
  */
 
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { projects } from "./projects.js";
 import { users } from "./users.js";
 

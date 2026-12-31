@@ -1,8 +1,9 @@
-import { normalizeSearchQuery, searchRoutes } from "../routes/search.js";
 import type { projects } from "@magicappdev/database";
-import { describe, expect, it, vi } from "vitest";
-import type { AppContext } from "../types.js";
 import { Hono } from "hono";
+import { describe, expect, it, vi } from "vitest";
+
+import { normalizeSearchQuery, searchRoutes } from "../routes/search.js";
+import type { AppContext } from "../types.js";
 
 type Project = typeof projects.$inferSelect;
 

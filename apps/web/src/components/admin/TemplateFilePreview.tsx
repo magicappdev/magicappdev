@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
+
 import type { RenderedFile } from "@/lib/template-preview";
 import { getFileLanguage } from "@/lib/template-preview";
-import { useState, useEffect, useRef } from "react";
 
 interface TemplateFilePreviewProps {
   files: RenderedFile[];

@@ -1,19 +1,21 @@
-import {
-  MessageSquare,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  Plus,
-  ChevronRight,
-  Loader2,
-} from "lucide-react";
-import { Typography } from "@/components/ui/Typography";
 import type { Ticket } from "@magicappdev/shared/api";
-import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/Button";
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Loader2,
+  MessageSquare,
+  Plus,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Input } from "@/components/ui/Input";
+
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
+
 import { api } from "../../lib/api";
 
 export default function TicketsPage() {

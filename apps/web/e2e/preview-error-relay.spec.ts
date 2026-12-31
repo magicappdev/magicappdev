@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Preview error relay handshake", () => {
   test("preview_error WS message triggers tool_result from agent", async ({

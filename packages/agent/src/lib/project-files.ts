@@ -3,8 +3,8 @@ import {
   createDatabase,
   eq,
   fileHistory,
-  projectFiles,
   type NewFileHistory,
+  projectFiles,
 } from "@magicappdev/database";
 
 type Database = ReturnType<typeof createDatabase>;

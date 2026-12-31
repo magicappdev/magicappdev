@@ -3,6 +3,7 @@
  */
 
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { projectFiles } from "./project-files.js";
 
 export const fileHistory = sqliteTable("file_history", {

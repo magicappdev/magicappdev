@@ -1,9 +1,10 @@
-import { registry } from "@magicappdev/templates-engine/registry";
-import { LivePreviewPanel } from "@/components/LivePreviewPanel";
 import type { Template } from "@magicappdev/templates-engine";
-import { useAgentMessages } from "@/lib/agent-websocket";
-import { useState, useCallback, useEffect } from "react";
+import { registry } from "@magicappdev/templates-engine/registry";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
+import { LivePreviewPanel } from "@/components/LivePreviewPanel";
+import { useAgentMessages } from "@/lib/agent-websocket";
 import { api } from "@/lib/api";
 
 type WizardStep = "idea" | "template" | "name" | "preview" | "deploy";

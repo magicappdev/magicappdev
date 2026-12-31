@@ -51,8 +51,8 @@ export {
   expoAppTemplate,
 } from "./templates/index.js";
 
+import { registry } from "./registry/index.js";
 // Initialize registry with built-in templates
 import { builtInTemplates } from "./templates/index.js";
-import { registry } from "./registry/index.js";
 
 registry.registerAll(builtInTemplates);

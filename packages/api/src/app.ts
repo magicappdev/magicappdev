@@ -2,26 +2,27 @@
  * Hono app configuration
  */
 
-import { requestLoggerMiddleware } from "./middlewares/request-logger.js";
-import { rateLimitMiddleware } from "./middlewares/rate-limit.js";
-import { projectFilesRoutes } from "./routes/project-files.js";
-import { chatContextRoutes } from "./routes/chat-context.js";
-import { analyticsRoutes } from "./routes/analytics.js";
 import { createDatabase } from "@magicappdev/database";
-import { authMiddleware } from "./middlewares/auth.js";
-import { verifyTurnstile } from "./utils/turnstile.js";
-import { projectsRoutes } from "./routes/projects.js";
-import { ticketsRoutes } from "./routes/tickets.js";
-import { aiKeysRoutes } from "./routes/ai-keys.js";
-import { searchRoutes } from "./routes/search.js";
-import { githubRoutes } from "./routes/github.js";
-import { exportRoutes } from "./routes/export.js";
-import { adminRoutes } from "./routes/admin.js";
-import { authRoutes } from "./routes/auth.js";
-import type { AppContext } from "./types.js";
-import { aiRoutes } from "./routes/ai.js";
-import { cors } from "hono/cors";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
+
+import { authMiddleware } from "./middlewares/auth.js";
+import { rateLimitMiddleware } from "./middlewares/rate-limit.js";
+import { requestLoggerMiddleware } from "./middlewares/request-logger.js";
+import { adminRoutes } from "./routes/admin.js";
+import { aiKeysRoutes } from "./routes/ai-keys.js";
+import { aiRoutes } from "./routes/ai.js";
+import { analyticsRoutes } from "./routes/analytics.js";
+import { authRoutes } from "./routes/auth.js";
+import { chatContextRoutes } from "./routes/chat-context.js";
+import { exportRoutes } from "./routes/export.js";
+import { githubRoutes } from "./routes/github.js";
+import { projectFilesRoutes } from "./routes/project-files.js";
+import { projectsRoutes } from "./routes/projects.js";
+import { searchRoutes } from "./routes/search.js";
+import { ticketsRoutes } from "./routes/tickets.js";
+import type { AppContext } from "./types.js";
+import { verifyTurnstile } from "./utils/turnstile.js";
 
 /** Create the Hono app */
 export function createApp() {

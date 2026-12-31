@@ -87,7 +87,7 @@ that tracker are preserved below.
 
 ## Verification
 
-- `bun run check`
+- `bun run check:all`
 - `turbo build --filter=@magicappdev/<pkg>`
 - Vitest suites and Playwright web e2e
 - `wrangler deploy --dry-run` for API, agent, llmchat, and web

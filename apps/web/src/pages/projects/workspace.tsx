@@ -4,38 +4,39 @@
  * A full-featured development workspace with file tree, code editor, and live preview
  */
 
+import { Dialog } from "@cloudflare/kumo";
 import {
   ArrowLeft,
-  Save,
-  RefreshCw,
+  ChevronDown,
+  ChevronRight,
   Download,
-  Settings,
-  Loader2,
   FileText,
   Folder,
-  ChevronRight,
-  ChevronDown,
+  History,
+  Loader2,
   Plus,
+  RefreshCw,
+  Save,
+  Settings,
   Trash2,
   X,
-  History,
 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { Button } from "@/components/ui/Button";
+import { GitHubIcon as Github } from "@/components/ui/GitHubIcon";
+import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
+import { LivePreview } from "@/components/workspace/LivePreview";
 import {
-  PreviewModeToggle,
   type PreviewMode,
+  PreviewModeToggle,
 } from "@/components/workspace/PreviewModeToggle";
 import { WebContainerPreview } from "@/components/workspace/WebContainerPreview";
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
-import { GitHubIcon as Github } from "@/components/ui/GitHubIcon";
-import { LivePreview } from "@/components/workspace/LivePreview";
 import { useAgentConnection } from "@/lib/agent-websocket.js";
-import { isWebContainerSupported } from "@/lib/webcontainer";
-import { useParams, useNavigate } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Dialog } from "@cloudflare/kumo";
 import { api } from "@/lib/api";
+import { isWebContainerSupported } from "@/lib/webcontainer";
 
 interface ProjectFile {
   id: string;

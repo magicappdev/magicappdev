@@ -1,31 +1,32 @@
+import { and, createDatabase, eq, projectFiles } from "@magicappdev/database";
 import {
-  AGENT_TOOLS,
-  type PendingApproval,
-  type ToolCall,
-  type ToolDefinition,
-  createPendingApproval,
-  getTool,
-  getToolsPrompt,
-  parseToolCalls,
-  requiresApproval,
-} from "./tools";
-import {
-  WORKERS_AI_MODELS,
   extractWorkersAiText,
   resolveWorkersAiModel,
+  WORKERS_AI_MODELS,
 } from "@magicappdev/shared/constants";
+import { MessageType } from "@magicappdev/shared/types";
+import type { Template, TemplateMetadata } from "@magicappdev/templates-engine";
+import { registry } from "@magicappdev/templates-engine/registry";
+import type { Connection, WSMessage } from "agents";
+import { Agent, routeAgentRequest } from "agents";
+
 import {
   safeGlobToRegExp,
   validateProjectFilePath,
 } from "./lib/agent-utils.js";
-import type { Template, TemplateMetadata } from "@magicappdev/templates-engine";
-import { createDatabase, projectFiles, eq, and } from "@magicappdev/database";
-import { registry } from "@magicappdev/templates-engine/registry";
-import { upsertProjectFile } from "./lib/project-files.js";
-import { MessageType } from "@magicappdev/shared/types";
 import { ModelRouter } from "./lib/model-router.js";
-import type { Connection, WSMessage } from "agents";
-import { Agent, routeAgentRequest } from "agents";
+import { upsertProjectFile } from "./lib/project-files.js";
+import {
+  AGENT_TOOLS,
+  createPendingApproval,
+  getTool,
+  getToolsPrompt,
+  parseToolCalls,
+  type PendingApproval,
+  requiresApproval,
+  type ToolCall,
+  type ToolDefinition,
+} from "./tools";
 
 // Re-export tool types for external use
 export { AGENT_TOOLS, getTool, requiresApproval };

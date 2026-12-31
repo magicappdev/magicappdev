@@ -57,8 +57,8 @@ This module provides pure functions for client-side template rendering, extracte
 
 ```typescript
 import {
-  compileTemplate,
   compileFilePath,
+  compileTemplate,
   evaluateCondition,
 } from "@magicappdev/templates";
 import type { Template, TemplateVariable } from "@magicappdev/templates";

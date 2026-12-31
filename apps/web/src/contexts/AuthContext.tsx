@@ -1,11 +1,12 @@
+import type { User } from "@magicappdev/shared";
 import React, {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
-  useCallback,
 } from "react";
-import type { User } from "@magicappdev/shared";
+
 import { api } from "../lib/api";
 
 interface AuthContextType {

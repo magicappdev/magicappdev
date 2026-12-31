@@ -1,12 +1,14 @@
+import { registry } from "@magicappdev/templates-engine";
+import JSZip from "jszip";
+import { useMemo, useState } from "react";
+
 import {
   buildDefaultVariables,
   renderTemplateFiles,
 } from "@/lib/template-preview";
-import { TemplateVariableForm } from "./TemplateVariableForm";
+
 import { TemplateFilePreview } from "./TemplateFilePreview";
-import { registry } from "@magicappdev/templates-engine";
-import { useState, useMemo } from "react";
-import JSZip from "jszip";
+import { TemplateVariableForm } from "./TemplateVariableForm";
 
 interface TemplateCustomizerProps {
   templateId: string;

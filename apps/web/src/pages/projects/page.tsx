@@ -1,24 +1,25 @@
 import {
-  Plus,
+  AlertCircle,
   Folder,
   Loader2,
-  AlertCircle,
-  Trash2,
+  Plus,
   Search,
+  Trash2,
 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { ProtectedRoute } from "@/components/ui/ProtectedRoute";
+import { Typography } from "@/components/ui/Typography";
 import {
-  getProjects,
   createProject,
   deleteProject,
+  getProjects,
   type Project,
 } from "@/lib/api";
-import { ProtectedRoute } from "@/components/ui/ProtectedRoute";
-import { useEffect, useState, useCallback } from "react";
-import { Typography } from "@/components/ui/Typography";
-import { Button } from "@/components/ui/Button";
-import { useNavigate } from "react-router-dom";
-import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
 
 export default function ProjectsPage() {
   const navigate = useNavigate();

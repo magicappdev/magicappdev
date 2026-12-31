@@ -2,13 +2,14 @@
  * Unit tests for template-preview.ts utilities
  */
 
+import type { Template } from "@magicappdev/templates-engine";
+import { describe, expect, it } from "vitest";
+
 import {
   buildDefaultVariables,
-  renderTemplateFiles,
   getFileLanguage,
+  renderTemplateFiles,
 } from "@/lib/template-preview";
-import type { Template } from "@magicappdev/templates-engine";
-import { describe, it, expect } from "vitest";
 
 const mockTemplate: Template = {
   id: "test-template",

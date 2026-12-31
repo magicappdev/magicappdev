@@ -1,7 +1,8 @@
-import { ExternalLink, Loader2, Sparkles, X } from "lucide-react";
-import type { StitchStarterScreen } from "@/lib/stitch.js";
 import { Button } from "@cloudflare/kumo";
+import { ExternalLink, Loader2, Sparkles, X } from "lucide-react";
 import React from "react";
+
+import type { StitchStarterScreen } from "@/lib/stitch.js";
 
 interface StitchPreviewCardProps {
   preview: StitchStarterScreen | null;

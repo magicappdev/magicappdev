@@ -1,3 +1,4 @@
+import { extractWorkersAiText } from "../constants/models";
 import type {
   AiChatResponse,
   AiMessage,
@@ -8,7 +9,6 @@ import type {
   SearchProjectsResponse,
   User,
 } from "../types/index";
-import { extractWorkersAiText } from "../constants/models";
 
 export interface Ticket {
   id: string;

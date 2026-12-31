@@ -1,33 +1,35 @@
-import {
-  Users,
-  Shield,
-  Database,
-  Activity,
-  Search,
-  MoreHorizontal,
-  Mail,
-  Trash2,
-  Loader2,
-  X,
-  FileText,
-  Settings as SettingsIcon,
-  LayoutGrid,
-  type LucideIcon,
-  BarChart3,
-} from "lucide-react";
 import type {
   AdminUser,
-  SystemLog,
-  GlobalConfig,
   AnalyticsSummary,
+  GlobalConfig,
+  SystemLog,
 } from "@magicappdev/shared/api";
-import { TemplateCustomizer } from "../../components/admin/TemplateCustomizer";
 import { registry } from "@magicappdev/templates-engine";
-import { Typography } from "@/components/ui/Typography";
-import { useAuth } from "../../contexts/AuthContext";
-import React, { useState, useEffect } from "react";
+import {
+  Activity,
+  BarChart3,
+  Database,
+  FileText,
+  LayoutGrid,
+  Loader2,
+  type LucideIcon,
+  Mail,
+  MoreHorizontal,
+  Search,
+  Settings as SettingsIcon,
+  Shield,
+  Trash2,
+  Users,
+  X,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Typography } from "@/components/ui/Typography";
+
+import { TemplateCustomizer } from "../../components/admin/TemplateCustomizer";
+import { useAuth } from "../../contexts/AuthContext";
 import { api } from "../../lib/api";
 
 export default function AdminDashboard() {

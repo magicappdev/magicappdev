@@ -15,3 +15,73 @@ pathIgnorePatterns = [
   "**/src/**/__tests__/*.test.tsx",
   "apps/mobile/**",
 ]
+
+[fmt]
+printWidth = 80
+tabWidth = 2
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "all"
+bracketSpacing = true
+bracketSameLine = false
+arrowParens = "avoid"
+sortImports = true
+sortPackageJson = true
+ignorePatterns = [
+  "dist",
+  "coverage",
+  "node_modules",
+  "**/node_modules/**",
+  ".turbo",
+  "/*/*/dist",
+  "build",
+  "packages/templates/templates",
+  ".agent",
+  ".agents",
+  ".kilo",
+  ".kilocode",
+  ".claude",
+  ".gemini",
+  "agents",
+  "docs/skills",
+  "apps/mobile",
+  "templates",
+]
+
+[lint]
+ignorePatterns = [
+  "**/node_modules/**",
+  "**/dist/**",
+  "**/.expo/**",
+  "**/.next/**",
+  "**/.turbo/**",
+  "**/.wrangler/**",
+  "**/coverage/**",
+  "**/metro.config.js",
+  "**/*.d.ts",
+  ".agent/**",
+  ".agents/**",
+  ".kilo/**",
+  ".kilocode/**",
+  ".claude/**",
+  ".gemini/**",
+  "agents/**",
+  "docs/skills/**",
+  "apps/mobile/dist/**",
+  "apps/mobile/dist-android/**",
+  "apps/mobile/dist-web/**",
+  "apps/mobile/android/**",
+  "apps/mobile/.expo/**",
+  "apps/mobile/src/components/**",
+  "apps/mobile/src/app/explore.tsx",
+  "apps/mobile/scripts/**",
+  "packages/templates/templates/**",
+]
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "warn"
+
+[[lint.overrides]]
+files = ["packages/axiom-cloudflare-workers/src/**/*.js"]
+rules = { "no-unused-vars" = ["error", { argsIgnorePattern = "^_" }], "no-console" = "off" }

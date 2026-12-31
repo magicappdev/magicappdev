@@ -1,22 +1,24 @@
-import {
-  ArrowLeft,
-  MessageSquare,
-  Clock,
-  AlertCircle,
-  Calendar,
-  User as UserIcon,
-  Mail,
-  Loader2,
-  AlertTriangle,
-} from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
 import type { Ticket } from "@magicappdev/shared/api";
-import { useAuth } from "../../contexts/AuthContext";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Loader2,
+  Mail,
+  MessageSquare,
+  User as UserIcon,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { useEffect, useState } from "react";
+import { Typography } from "@/components/ui/Typography";
 import { api } from "@/lib/api";
+
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function TicketDetailPage() {
   const { id } = useParams<{ id: string }>();

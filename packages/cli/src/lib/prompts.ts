@@ -2,8 +2,8 @@
  * Interactive prompts for user input
  */
 
-import prompts from "prompts";
 import chalk from "chalk";
+import prompts from "prompts";
 
 // Handle Ctrl+C in prompts - exit cleanly
 const onCancel = () => {

@@ -1,10 +1,12 @@
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
+
+import { Command } from "commander";
+
 /**
  * Completions command - Generate shell completion scripts
  */
-import { success, error, info, newline } from "../lib/ui.js";
-import * as fs from "node:fs/promises";
-import { Command } from "commander";
-import * as path from "node:path";
+import { error, info, newline, success } from "../lib/ui.js";
 export const completionsCommand = new Command("completions")
   .description("Generate shell completion script")
   .argument("<shell>", "Shell type (bash, zsh, fish, pwsh)")

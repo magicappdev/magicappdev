@@ -1,6 +1,7 @@
-import { upsertProjectFile } from "../lib/project-files.js";
 import { fileHistory } from "@magicappdev/database";
 import { describe, expect, it, vi } from "vitest";
+
+import { upsertProjectFile } from "../lib/project-files.js";
 
 interface StoredFile {
   id: string;

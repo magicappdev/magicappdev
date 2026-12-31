@@ -1,6 +1,7 @@
-import { Dialog, Button } from "@cloudflare/kumo";
-import type { Template } from "../templates.js";
+import { Button, Dialog } from "@cloudflare/kumo";
 import { Star, X } from "lucide-react";
+
+import type { Template } from "../templates.js";
 
 interface UpgradeModalProps {
   open: boolean;

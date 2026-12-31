@@ -2,23 +2,25 @@
  * Clone command - Clone a project from the database to local filesystem
  */
 
+import { spawn } from "child_process";
+import * as fs from "fs";
+import * as path from "path";
+
+import { Command } from "commander";
+
+import { api } from "../lib/api.js";
+import { withSpinner } from "../lib/spinner.js";
 import {
-  header,
-  logo,
-  success,
+  command,
+  divider,
   error,
+  header,
   info,
   keyValue,
-  command,
+  logo,
   newline,
-  divider,
+  success,
 } from "../lib/ui.js";
-import { withSpinner } from "../lib/spinner.js";
-import { spawn } from "child_process";
-import { api } from "../lib/api.js";
-import { Command } from "commander";
-import * as path from "path";
-import * as fs from "fs";
 
 interface CloneOptions {
   output?: string;

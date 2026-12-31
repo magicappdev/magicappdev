@@ -6,15 +6,20 @@
  */
 
 import {
-  projects,
-  projectFiles,
+  and,
+  eq,
+  inArray,
+  lt,
+  or,
   projectCommands,
   projectErrors,
+  projectFiles,
+  projects,
 } from "@magicappdev/database";
-import { eq, and, inArray, or, lt } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { zipSync, strToU8 } from "fflate";
+import { strToU8, zipSync } from "fflate";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const exportRoutes = new Hono<AppContext>();
 

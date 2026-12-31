@@ -1,7 +1,9 @@
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
-import { useAuth } from "../../contexts/AuthContext";
 import React, { useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+
+import { Typography } from "@/components/ui/Typography";
+
+import { useAuth } from "../../contexts/AuthContext";
 
 const API_URL =
   (import.meta.env.VITE_API_URL as string) || "http://localhost:8787";

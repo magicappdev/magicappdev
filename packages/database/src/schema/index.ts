@@ -2,22 +2,22 @@
  * Database schema exports
  */
 
-import { tickets, ticketsRelations } from "./tickets.js";
+import { accounts } from "./accounts.js";
+import { adminApiKeys } from "./admin-api-keys.js";
+import { analyticsEvents } from "./analytics.js";
+import { apiKeys } from "./api-keys.js";
+import { chatMessages } from "./chat-messages.js";
+import { chatSessions } from "./chat-sessions.js";
+import { fileHistory } from "./file-history.js";
+import { profiles } from "./profiles.js";
 import { projectCommands } from "./project-commands.js";
 import { projectErrors } from "./project-errors.js";
-import { adminApiKeys } from "./admin-api-keys.js";
 import { projectFiles } from "./project-files.js";
-import { chatSessions } from "./chat-sessions.js";
-import { chatMessages } from "./chat-messages.js";
-import { analyticsEvents } from "./analytics.js";
-import { fileHistory } from "./file-history.js";
-import { userAiKeys } from "./user-ai-keys.js";
-import { systemLogs } from "./system-logs.js";
-import { sessions } from "./sessions.js";
 import { projects } from "./projects.js";
-import { profiles } from "./profiles.js";
-import { accounts } from "./accounts.js";
-import { apiKeys } from "./api-keys.js";
+import { sessions } from "./sessions.js";
+import { systemLogs } from "./system-logs.js";
+import { tickets, ticketsRelations } from "./tickets.js";
+import { userAiKeys } from "./user-ai-keys.js";
 import { users } from "./users.js";
 
 export const schema = {

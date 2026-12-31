@@ -1,8 +1,9 @@
 import { MODEL_CATALOG } from "@magicappdev/shared/constants";
-import type { AppContext } from "../types.js";
-import { describe, expect, it } from "vitest";
-import { aiRoutes } from "../routes/ai.js";
 import { Hono } from "hono";
+import { describe, expect, it } from "vitest";
+
+import { aiRoutes } from "../routes/ai.js";
+import type { AppContext } from "../types.js";
 
 describe("GET /ai/models", () => {
   it("returns the shared model catalog contract", async () => {

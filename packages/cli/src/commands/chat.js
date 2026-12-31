@@ -1,14 +1,15 @@
+import chalk from "chalk";
+import { Command } from "commander";
+import ora from "ora";
+import prompts from "prompts";
+import WebSocket from "ws";
+
+import { AGENT_HOST } from "../lib/api.js";
 /**
  * Chat command - Interactive AI App Builder
  * Uses native WebSocket with partykit-compatible URL
  */
-import { header, logo, info } from "../lib/ui.js";
-import { AGENT_HOST } from "../lib/api.js";
-import { Command } from "commander";
-import prompts from "prompts";
-import WebSocket from "ws";
-import chalk from "chalk";
-import ora from "ora";
+import { header, info, logo } from "../lib/ui.js";
 /** Sanitize user-controlled strings for logging to prevent log injection */
 function sanitize(str) {
   return str.replace(/[\r\n]/g, " ");

@@ -2,13 +2,21 @@
  * Authentication routes
  */
 
-import { accounts, profiles, sessions, users } from "@magicappdev/database";
-import { verifyTurnstile } from "../utils/turnstile.js";
-import { eq, and, desc } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { sign, verify } from "hono/jwt";
+import {
+  accounts,
+  and,
+  desc,
+  eq,
+  profiles,
+  sessions,
+  users,
+} from "@magicappdev/database";
 import bcrypt from "bcryptjs";
 import { Hono } from "hono";
+import { sign, verify } from "hono/jwt";
+
+import type { AppContext } from "../types.js";
+import { verifyTurnstile } from "../utils/turnstile.js";
 
 export const authRoutes = new Hono<AppContext>();
 

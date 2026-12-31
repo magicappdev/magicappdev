@@ -1,30 +1,32 @@
 import {
-  User,
   Bell,
-  Shield,
-  Globe,
-  Zap,
-  Key,
-  LucideIcon,
-  Loader2,
-  Link2,
-  Unlink,
-  Plus,
-  Trash2,
-  Plug,
   CheckCircle,
-  XCircle,
   Clock,
+  Globe,
+  Key,
+  Link2,
+  Loader2,
+  LucideIcon,
+  Plug,
+  Plus,
+  Shield,
+  Trash2,
+  Unlink,
+  User,
+  XCircle,
+  Zap,
 } from "lucide-react";
-import { useAgentConnection, useAgentMessages } from "@/lib/agent-websocket";
-import { Typography } from "@/components/ui/Typography";
-import { useAuth } from "../../contexts/AuthContext";
-import { useState, useEffect, useRef } from "react";
-import AiProviderSettingsPage from "./ai-provider";
+import { useEffect, useRef, useState } from "react";
+
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
+import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
+import { useAgentConnection, useAgentMessages } from "@/lib/agent-websocket";
 import { api } from "@/lib/api";
+
+import { useAuth } from "../../contexts/AuthContext";
+import AiProviderSettingsPage from "./ai-provider";
 
 type SettingsTab =
   | "profile"

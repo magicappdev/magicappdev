@@ -3,9 +3,10 @@
  */
 
 import { analyticsEvents, count, eq } from "@magicappdev/database";
+import { Hono } from "hono";
+
 import { authMiddleware } from "../middlewares/auth.js";
 import type { AppContext } from "../types.js";
-import { Hono } from "hono";
 
 export const analyticsRoutes = new Hono<AppContext>();
 

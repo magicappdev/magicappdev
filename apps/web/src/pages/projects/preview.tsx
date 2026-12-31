@@ -1,16 +1,17 @@
+import { ArrowLeft, ExternalLink, FileCode2, Loader2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import { LivePreviewPanel } from "@/components/LivePreviewPanel";
+import { Button } from "@/components/ui/Button";
+import { Typography } from "@/components/ui/Typography";
 import {
-  PreviewModeToggle,
   type PreviewMode,
+  PreviewModeToggle,
 } from "@/components/workspace/PreviewModeToggle";
 import { WebContainerPreview } from "@/components/workspace/WebContainerPreview";
-import { ArrowLeft, ExternalLink, Loader2, FileCode2 } from "lucide-react";
-import { LivePreviewPanel } from "@/components/LivePreviewPanel";
-import { isWebContainerSupported } from "@/lib/webcontainer";
-import { useParams, useNavigate } from "react-router-dom";
-import { Typography } from "@/components/ui/Typography";
-import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
 import { api } from "@/lib/api";
+import { isWebContainerSupported } from "@/lib/webcontainer";
 
 interface ProjectFile {
   id: string;
