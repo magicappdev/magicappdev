@@ -136,6 +136,15 @@ smoked green. Do not drop the gitignored Wrangler files yet. The
 database dry-run exited because D1 `migrations_dir` needs a manual
 migration; `packages/database` is not a Worker.
 
+llmchat pilot (2026-12-31, branch `cursor/cf-llmchat-pilot`): `cf migrate`
+generated `cloudflare.config.ts`/`wrangler.config.ts` and a `cf build`
+script; `cf deploy --dry-run` matched Wrangler (same upload size and
+bindings), a real `cf deploy` (tag `cf-pilot`) replaced prod, and smoke
+passed (assets 200, chat SSE streaming). The generated config carries no
+`accountId` — cf falls back to `CLOUDFLARE_ACCOUNT_ID` or the signed-in
+account. `wrangler.jsonc` remains the rollback path (`bunx wrangler deploy
+-c wrangler.jsonc` in `packages/llmchat`) until the pilot merges.
+
 ## 5. Verification
 
 Run the same gates CI runs, from the repo root:
