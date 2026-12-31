@@ -116,7 +116,7 @@ Backend API built with Hono and deployed on Cloudflare Workers, providing the co
 
 - **Framework**: Hono for lightweight HTTP handling
 - **Authentication**: Email/password + GitHub/Discord OAuth2 flow with JWT session management. Only `Authorization: Bearer` headers are accepted (no query-string tokens); sensitive URL parameters are redacted from logs.
-- **AI Gateway & BYOK**: Routing through Cloudflare AI Gateway, plus support for user-configured custom AI providers (OpenAI, Anthropic, DeepSeek, Groq, Custom) using application-layer AES-GCM encryption for stored API keys.
+- **AI Gateway & BYOK**: Routing through Cloudflare AI Gateway, plus support for user-configured custom AI providers (OpenAI, Anthropic, DeepSeek, Groq, OpenRouter, Gemini, Custom) using application-layer AES-GCM encryption for stored API keys.
 - **Security**: Robust CORS configuration and `authMiddleware` for protecting sensitive endpoints.
 - **Streaming**: Real-time streaming capabilities for AI responses.
 
