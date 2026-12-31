@@ -222,7 +222,6 @@
     "packages/llmchat": {
       "name": "@magicappdev/llmchat",
       "devDependencies": {
-        "@cloudflare/workers-types": "^5.20261229.1",
         "@magicappdev/database": "workspace:*",
         "@magicappdev/shared": "workspace:*",
         "@types/node": "^26.4.1",
