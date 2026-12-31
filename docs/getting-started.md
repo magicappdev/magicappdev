@@ -8,7 +8,7 @@ Welcome to **MagicAppDev** — the AI-powered, fullstack application building pl
 
 ### 1. Prerequisites
 
-- **Bun** (required v1.4.0 or higher)
+- **Bun** (required `^1.5.0`, per the root `package.json` engines/`devEngines`)
 - **Node.js** (v22+)
 - **Wrangler CLI** (`bun add -g wrangler`)
 
@@ -22,21 +22,29 @@ bun install
 
 ### 3. Run Development Servers
 
-To start all workspaces locally using Turborepo and Bun:
+Build all workspaces once, then start the dev servers you need:
 
 ```bash
 bun run build
 ```
 
-To run individual packages (e.g., API or Web):
-
 ```bash
-# Start Backend API (Hono on Cloudflare Workers)
+# Start Backend API (Hono on Cloudflare Workers, :8787)
 cd packages/api && bun run dev
 
-# Start Web Frontend (Vite + React)
+# Start Agent worker (:8788)
+cd packages/agent && bun run dev
+
+# Start Web Frontend (Vite + React, :3100)
 cd apps/web && bun run dev
+
+# Start Mobile (Expo SDK 58)
+cd apps/mobile && bun run dev
 ```
+
+For API secrets locally, copy `packages/api/.env.example` values into
+`packages/api/.dev.vars`; production secrets are set with
+`wrangler secret put` — see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
 ### 4. Seed Local Database
 

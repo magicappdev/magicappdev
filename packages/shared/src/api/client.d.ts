@@ -89,14 +89,6 @@ export declare class ApiClient {
   createProject(data: { name: string; description?: string }): Promise<Project>;
   deleteProject(id: string): Promise<void>;
   sendMessage(messages: AiMessage[]): Promise<AiMessage>;
-  submitContactForm(data: {
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-  }): Promise<{
-    success: boolean;
-  }>;
   getTickets(): Promise<Ticket[]>;
   getTicket(id: string): Promise<Ticket>;
   createTicket(data: { subject: string; message: string }): Promise<{

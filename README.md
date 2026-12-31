@@ -68,7 +68,7 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 
 3. **Set Up Environment Variables**:
 
-   Copy package examples instead of a single root `.env`: `apps/web/.env.example` and `packages/api/.env.example`. Refer to the [Configuration & Customization](#configuration--customization) section for details.
+   Copy package examples instead of a single root `.env`: `apps/web/.env.example` and `packages/api/.env.example`. Refer to the [Configuration & Customization](#configuration--customization) section for local development, and [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for production Cloudflare secrets.
 
 4. **Build the Project**:
 
@@ -135,6 +135,11 @@ single root `.env` file.
   app.
 - `packages/api/.env.example` documents the auth-related API variables,
   including the secrets required for GitHub, Discord, and JWT signing.
+- In production the API reads secrets from Cloudflare
+  (`wrangler secret put`), never from the repo. `packages/api/wrangler.toml.example`
+  lists them — `JWT_SECRET` and `AI_KEY_ENCRYPTION_SECRET` are required,
+  `AI_GATEWAY_ID` and `TURNSTILE_SECRET_KEY` are optional. See
+  [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
 
 The web app only needs `VITE_*` variables. OAuth client secrets and
 `JWT_SECRET` belong to `@magicappdev/api`.
@@ -155,9 +160,12 @@ magicappdev/
 │   ├── web/
 │   └── mobile/
 ├── packages/
-│   ├── cli/
+│   ├── agent/
 │   ├── api/
+│   ├── axiom-cloudflare-workers/
+│   ├── cli/
 │   ├── database/
+│   ├── llmchat/
 │   ├── shared/
 │   └── templates/
 ├── docs/
@@ -172,49 +180,52 @@ magicappdev/
 - **`apps/web`**: Vite + React Router web interface.
 - **`apps/mobile`**: Expo SDK 58 mobile app with its own repo/workflow surface.
 - **`packages/cli`**: CLI tool for generating and managing app code.
-- **`packages/api`**: API for backend services.
-- **`packages/database`**: Database integration.
-- **`packages/shared`**: Shared utilities and types.
-- **`packages/templates`**: Templates for generating components and apps.
+- **`packages/api`**: Hono API on Cloudflare Workers with D1 (auth, projects, AI, admin).
+- **`packages/agent`**: Cloudflare Agents SDK worker (AI app builder over WebSocket).
+- **`packages/llmchat`**: Standalone LLM chat worker with SSE streaming.
+- **`packages/database`**: Drizzle schema and migrations for Cloudflare D1.
+- **`packages/shared`**: Shared API client, model registry, utilities, and types.
+- **`packages/templates`**: Template registry for generating components and apps.
 
 ## API Documentation
 
-### Endpoints
-
-- **`GET /api/projects`**: Retrieve a list of projects.
-- **`POST /api/projects`**: Create a new project.
-- **`GET /api/projects/:id`**: Retrieve a specific project.
-- **`PUT /api/projects/:id`**: Update a specific project.
-- **`DELETE /api/projects/:id`**: Delete a specific project.
+The API worker serves routes at the root (no `/api` prefix). Protected
+route groups (`authMiddleware`): `/auth/*` (session-scoped paths),
+`/projects*`, `/chat*`, `/search*`, `/ai*`, `/ai-keys*`, `/tickets*`,
+`/admin*`, `/analytics*`, and `/github*`. Public endpoints: `GET /`,
+`GET /health`. Responses use the envelope
+`{ "success": true, "data": … }` or
+`{ "success": false, "error": { "code": "…", "message": "…" } }`.
 
 ### Request/Response Examples
 
-- **Create a Project**:
+- **List projects** (requires a Bearer token, see below):
 
   ```bash
-  curl -X POST https://api.magicappdev.workers.dev/projects \
-    -H "Content-Type: application/json" \
-    -d '{"name": "my-project", "description": "A new project"}'
+  curl https://magicappdev-api.<your-subdomain>.workers.dev/projects \
+    -H "Authorization: Bearer <access-token>"
   ```
 
   **Response**:
 
   ```json
   {
-    "id": "123",
-    "name": "my-project",
-    "description": "A new project"
+    "success": true,
+    "data": []
   }
   ```
 
 ### Authentication
 
-Authentication is handled via GitHub OAuth.
+Authentication supports email/password plus GitHub and Discord OAuth,
+with JWT sessions stored in Cloudflare D1.
 
-1. **Web/Mobile**: Use the "Continue with GitHub" button to authenticate.
+1. **Web/Mobile**: Use the GitHub or Discord buttons, or email/password.
 2. **CLI**: Run `magicappdev auth login` to authenticate your local environment.
-
-The system uses JWT for session management and stores profiles in Cloudflare D1.
+3. **API clients**: Send the access token as an
+   `Authorization: Bearer <token>` header. Query-string tokens
+   (`?token=…`) are rejected — URLs leak into logs and browser history.
+   Sensitive query parameters are redacted from request logs.
 
 ## Contributing Guidelines
 
@@ -246,39 +257,51 @@ The system uses JWT for session management and stores profiles in Cloudflare D1.
 
 ### Running Tests
 
-1. **Unit Tests**:
+1. **Unit Tests** (Vitest via Turborepo):
 
    ```bash
-   bun run test:unit
+   bun run test
    ```
 
-2. **Integration Tests**:
+2. **Typecheck, Lint, and Format**:
 
    ```bash
-   bun run test:integration
+   bun run typecheck
+   bun run lint
+   bun run format:check
    ```
 
-3. **End-to-End Tests**:
+3. **Web End-to-End Tests** (Playwright, requires installed browsers):
 
    ```bash
-   bun run test:e2e
+   bun run --filter=@magicappdev/web test:e2e
    ```
 
-### Expected Outcomes
+4. **Mobile Checks**:
 
-- All tests should pass without errors.
-- Code coverage should meet the minimum threshold.
+   ```bash
+   bun run --filter=@magicappdev/mobile check:all
+   ```
 
 ## Deployment
 
-MagicAppDev is designed for Cloudflare.
+MagicAppDev runs on Cloudflare Workers (free tier). **Deploys are manual
+only** — the `.github/workflows/deploy.yml` workflow is
+`workflow_dispatch`-only and never runs on push; CI and Mobile CI run
+checks automatically but do not deploy. There is no Docker deployment.
 
 ### API & Database
 
 ```bash
 cd packages/api
+cp wrangler.toml.example wrangler.toml   # fill in account-specific IDs
 bun run deploy
 ```
+
+Set the required secrets (`JWT_SECRET`, `AI_KEY_ENCRYPTION_SECRET`, …)
+with `npx wrangler secret put <NAME>` — see
+[docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) for the full list,
+bindings, verification, and rollback steps.
 
 ### Web Application
 
@@ -287,32 +310,18 @@ cd apps/web
 bun run deploy
 ```
 
-### Docker Deployment
-
-1. **Build the Docker Image**:
-
-   ```bash
-   docker build -t magicappdev .
-   ```
-
-2. **Run the Docker Container**:
-
-   ```bash
-   docker run -p 3000:3000 magicappdev
-   ```
-
 ## Troubleshooting & FAQ
 
 ### Common Pitfalls
 
 - **Dependency Issues**: Ensure all dependencies are installed correctly. Run `bun install` if you encounter dependency-related errors.
-- **Environment Variables**: Double-check your `.env` file for missing or incorrect environment variables.
+- **Environment Variables**: Local values live in `.dev.vars` (from `.env.example` files); production API secrets live in Cloudflare (`wrangler secret put`), not in a committed `.env`.
 - **Build Errors**: Ensure your code adheres to the project's coding standards and TypeScript types.
 
 ### Error Messages and Solutions
 
-- **`Error: Missing API Key`**: Ensure your `.env` file includes a valid `API_KEY`.
-- **`Error: Database Connection Failed`**: Verify your `DATABASE_URL` in the `.env` file.
+- **`AUTH_CONFIG_ERROR`**: `JWT_SECRET` is not set on the API worker. Run `npx wrangler secret put JWT_SECRET` in `packages/api`.
+- **D1 binding missing in production**: Copy `packages/api/wrangler.toml.example` to `wrangler.toml`, fill in the D1/KV IDs, and redeploy. There is no `DATABASE_URL` — the database is the `DB` D1 binding.
 - **`Error: Build Failed`**: Check the console output for specific errors and address them accordingly.
 
 ### FAQ
@@ -364,7 +373,11 @@ See [docs/roadmap.md](docs/roadmap.md) for the current Now / Next / Later list.
 
 ### Issue Tracker
 
-For bug reports and feature requests, please use the [issue tracker](https://github.com/magicappdev/magicappdev/issues).
+For bug reports and feature requests, please use the [issue tracker](https://github.com/magicappdev/magicappdev/issues) (or [open a new issue](https://github.com/magicappdev/magicappdev/issues/new)). The in-app `/contact` page links the same real channels — there is no contact form.
+
+### E-Mail
+
+Direct inquiries: [dev.magicapp@gmail.com](mailto:dev.magicapp@gmail.com)
 
 ### Community Channels
 

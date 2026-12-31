@@ -53,6 +53,9 @@
 - [x] **Docker Removal**: Deleted `Dockerfile.android`, `docker-compose.android.yml`, and `scripts/build-android-*-docker.*` scripts
 - [x] **Live Preview CSS Bundling**: `LivePreview.tsx` now bundles CSS files and compiles SCSS client-side
 - [x] **MCP Server Persistence**: Web app saves MCP servers to `localStorage` with 300ms debounce so they survive page reloads
+- [x] **Web-Beta Auth Hardening**: API accepts Bearer tokens only (query-string `?token=` rejected, mobile ZIP download sends the header); request logs redact sensitive query parameters (token, sessionId, OAuth code, …)
+- [x] **Contact Form Removed**: the form only logged submissions and faked success; `POST /contact` now answers 410 and the web contact page links e-mail + GitHub Issues
+- [x] **Manual-Only Deploys Documented**: `deploy.yml` is `workflow_dispatch`-only; `packages/api/wrangler.toml.example` and `docs/DEPLOYMENT_GUIDE.md` list all bindings and secrets verified against the code
 
 ### CLI Chat Connection Fix (P1)
 
@@ -75,7 +78,7 @@
 ### Template Generation Fixes (P1)
 
 - [x] Fixed template selection bug (always using "blank")
-- [x] Updated templates to use Expo SDK 53 / React Native 0.79
+- [x] Template registry `expo-app` pins Expo SDK 52 (generated templates); `apps/mobile` itself runs Expo SDK 58 / React Native 0.88
 - [x] Added auto-install after project creation
 - [x] Fixed Handlebars `{{{{raw}}}}` blocks for JSX escaping
 
@@ -161,23 +164,16 @@
 
 ## 📱 Priority 4: Mobile App Version Management
 
-**Status:** ✅ Implemented
+**Status:** 📋 Not implemented (verified against `apps/mobile/package.json`)
 
-### Available Scripts (apps/mobile)
+There are no `version:*` scripts and no `scripts/sync-version.js` in
+`apps/mobile` today; the version lives in `apps/mobile/package.json`
+(`0.1.0`) and `apps/mobile/app.json`.
 
-```bash
-bun run version:patch   # 0.0.3 → 0.0.4, buildNumber: 3 → 4
-bun run version:minor   # 0.0.3 → 0.1.0, buildNumber: 3 → 4
-bun run version:major   # 0.0.3 → 1.0.0, buildNumber: 3 → 4
-```
-
-**Completed:**
-
-- [x] Created `scripts/sync-version.js` (syncs package.json → app.json)
-- [x] Added version:patch, version:minor, version:major scripts
-- [x] Auto-increments iOS buildNumber and Android versionCode
+- [ ] Add `version:patch` / `version:minor` / `version:major` scripts that sync `package.json` → `app.json`
+- [ ] Auto-increment iOS `buildNumber` and Android `versionCode`
 - [ ] Document version bump workflow
-- [ ] Integrate with CI/CD release process
+- [ ] Integrate with the mobile release workflow (`.github/workflows/mobile-release.yml`, tag-triggered)
 
 ---
 
@@ -185,12 +181,12 @@ bun run version:major   # 0.0.3 → 1.0.0, buildNumber: 3 → 4
 
 ### Web Authentication Enhancement
 
-- [ ] Create Discord OAuth app in Discord Developer Portal
-- [ ] Add `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` to API env
-- [ ] Implement `/auth/discord/callback` endpoint in API
-- [ ] Add Discord OAuth button to web login/register pages
-- [ ] Add Discord account linking in user settings
-- [ ] Update database schema for Discord accounts
+- [ ] Create Discord OAuth app in Discord Developer Portal (account-side; then set `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` as API secrets — see `docs/DEPLOYMENT_GUIDE.md`)
+- [x] Add `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` / `DISCORD_REDIRECT_URI` to the API env reads (`packages/api/src/types.ts`)
+- [x] Implement `/auth/discord/callback` endpoint in API (plus `/auth/login/discord`)
+- [x] Add Discord OAuth button to web login/register pages
+- [x] Add Discord account linking in user settings (`/auth/link/*`, web settings page)
+- [x] Database schema supports Discord accounts (generic `provider` column on `accounts`)
 
 ---
 
@@ -215,14 +211,14 @@ bun run version:major   # 0.0.3 → 1.0.0, buildNumber: 3 → 4
 
 ### End-to-End Testing (Playwright)
 
-- [ ] Set up Playwright in `apps/web`
-- [ ] Create test fixtures for authentication
+- [x] Set up Playwright in `apps/web` (`playwright.config.ts`, specs under `apps/web/e2e/`)
+- [x] Create test fixtures for authentication (`apps/web/e2e/mock-agent-server.mjs`)
 - [ ] Write tests for:
-  - [ ] Login/Register flows
-  - [ ] Chat interface
+  - [x] Login/Register flows (`auth.spec.ts`: login page, GitHub/Discord buttons)
+  - [ ] Chat interface (wizard navigation covered in `wizard.spec.ts`; full chat flows open)
   - [ ] Project management
   - [ ] Admin panel
-- [ ] Add to CI/CD pipeline
+- [x] Add to CI/CD pipeline (`.github/workflows/ci.yml` runs `test:e2e`)
 
 ### API Documentation
 
@@ -267,10 +263,10 @@ Tool schemas and file-operation implementations already exist
 
 ### User Guides
 
-- [ ] Getting Started guide
+- [x] Getting Started guide (`docs/getting-started.md`)
 - [ ] Template creation tutorial
-- [ ] CLI reference documentation
-- [ ] Mobile app usage guide
+- [x] CLI reference documentation (`docs/cli-reference.md`)
+- [x] Mobile app usage guide (`apps/mobile/README.md`)
 
 ### Developer Documentation
 
@@ -283,17 +279,17 @@ Tool schemas and file-operation implementations already exist
 
 ## 📊 Implementation Timeline
 
-| Priority | Items               | Est. Effort | Status  |
-| -------- | ------------------- | ----------- | ------- |
-| P1       | CLI Chat Bug        | 4-8 hours   | ✅ Done |
-| P2       | Security Fixes      | 2-4 hours   | ✅ Done |
-| P3       | CLI Enhancements    | 8-12 hours  | ✅ Done |
-| P4       | Mobile Version Mgmt | 1-2 hours   | ✅ Done |
-| P5       | Discord OAuth       | 6-8 hours   | 📋      |
-| P6       | UI/UX Fixes         | 4-6 hours   | 📋      |
-| P7       | E2E Testing         | 12-16 hours | 📋      |
-| P8       | Agent Enhancements  | 20-40 hours | 📋      |
-| P9       | Documentation       | 8-12 hours  | 📋      |
+| Priority | Items               | Status                                    |
+| -------- | ------------------- | ----------------------------------------- |
+| P1       | CLI Chat Bug        | ✅ Done                                   |
+| P2       | Security Fixes      | ✅ Done                                   |
+| P3       | CLI Enhancements    | ✅ Done                                   |
+| P4       | Mobile Version Mgmt | 📋 Not implemented (see Priority 4 above) |
+| P5       | Discord OAuth       | ✅ Code done (OAuth app is account-side)  |
+| P6       | UI/UX Fixes         | 📋 Backlog                                |
+| P7       | E2E Testing         | 🚧 In Progress (setup, CI, auth specs)    |
+| P8       | Agent Enhancements  | 📋 Backlog                                |
+| P9       | Documentation       | 🚧 In Progress                            |
 
 **Legend:** ✅ Done | 🚧 In Progress | 📋 Backlog
 
@@ -303,7 +299,7 @@ Tool schemas and file-operation implementations already exist
 
 1. **Immediate:** Test web chat code generation (chat → template → generate → view code)
 2. **This Week:** Fix broken routes/buttons in web and mobile apps
-3. **Next:** Add Discord OAuth integration
+3. **Next:** Create the Discord OAuth app (account-side) and set its credentials as API secrets; Discord OAuth code is already implemented
 4. **Ongoing:** UI/UX fixes, E2E testing, Documentation
 
 ---

@@ -477,9 +477,12 @@ export default function ChatScreen() {
     if (!generatedProject) return;
     try {
       const token = await secureStorage.getItem("magicappdev_access_token");
-      const zipUrl = `${API_BASE_URL}/projects/${generatedProject.projectName}/export/zip${token ? `?token=${token}` : ""}`;
+      const zipUrl = `${API_BASE_URL}/projects/${generatedProject.projectName}/export/zip`;
       const downloadPath = `${FileSystem.documentDirectory ?? ""}${generatedProject.projectName.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
-      const downloadResult = await FileSystem.downloadAsync(zipUrl, downloadPath);
+      // Send the token as a header — the API no longer accepts ?token=.
+      const downloadResult = await FileSystem.downloadAsync(zipUrl, downloadPath, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
       if (downloadResult.uri) {
         const canShare = await Sharing.isAvailableAsync();
         if (canShare) {

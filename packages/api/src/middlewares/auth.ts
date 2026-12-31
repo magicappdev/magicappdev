@@ -1,5 +1,16 @@
 /**
  * Authentication middleware
+ *
+ * Tokens are only accepted from the `Authorization: Bearer …` header.
+ * Query-string tokens (`?token=…`) are intentionally not supported: URLs
+ * end up in browser history, proxies, and logs, where a credential would
+ * leak. No route in this repo needs a query token — the streaming AI
+ * routes are POSTs with headers, agent WebSockets belong to the agent
+ * worker (not this middleware), and the mobile ZIP download sends the
+ * token via `expo-file-system` download headers.
+ *
+ * This middleware must never log the token, the raw request URL, or the
+ * verification error (which can echo request data).
  */
 
 import { createMiddleware } from "hono/factory";
@@ -17,30 +28,11 @@ interface JwtPayload {
 /** Auth middleware */
 export const authMiddleware = createMiddleware<AppContext>(async (c, next) => {
   const authHeader = c.req.header("Authorization");
-  const queryToken = c.req.query("token");
-
-  console.log("[Auth Middleware] Request URL:", c.req.url);
-  console.log(
-    "[Auth Middleware] Auth Header:",
-    authHeader ? "Present" : "Missing",
-  );
-  console.log(
-    "[Auth Middleware] Query Token:",
-    queryToken ? "Present" : "Missing",
-  );
-
-  let token = "";
-
-  if (authHeader && authHeader.startsWith("Bearer ")) {
-    token = authHeader.split(" ")[1];
-  } else if (queryToken) {
-    token = queryToken;
-  }
-
-  console.log("[Auth Middleware] Token extracted:", token ? "Yes" : "No");
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice("Bearer ".length).trim()
+    : "";
 
   if (!token) {
-    console.log("[Auth Middleware] No token found, returning 401");
     return c.json(
       {
         success: false,
@@ -64,7 +56,6 @@ export const authMiddleware = createMiddleware<AppContext>(async (c, next) => {
       500,
     );
   }
-  console.log("[Auth Middleware] JWT Secret: Set");
 
   try {
     const payload = (await verify(
@@ -72,12 +63,10 @@ export const authMiddleware = createMiddleware<AppContext>(async (c, next) => {
       secret,
       "HS256",
     )) as unknown as JwtPayload;
-    console.log("[Auth Middleware] Token verified, userId:", payload.sub);
     c.set("userId", payload.sub);
     c.set("userRole", payload.role);
     return await next();
-  } catch (error) {
-    console.error("[Auth Middleware] Token verification failed:", error);
+  } catch {
     return c.json(
       {
         success: false,

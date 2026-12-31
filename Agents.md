@@ -18,11 +18,11 @@ This document provides detailed documentation for each package in the MagicAppDe
 - **Database**: Cloudflare D1 with Drizzle ORM
 - **Frontend (Web)**: Vite 8 + React Router 7 + Tailwind CSS 4 with TypeScript
 - **Frontend (Mobile)**: Expo SDK 58 (`expo ~58.1.5`, React Native `0.88.2`, React `19.3.0`) with Expo Router
-- **Authentication**: GitHub OAuth with JWT session management
+- **Authentication**: Email/password + GitHub/Discord OAuth with JWT Bearer session management
 - **AI Integration**: Shared model registry in `packages/shared/src/constants/models.ts`, served by `GET /ai/models`
 - **Build System**: Turborepo with Bun workspaces
 - **Testing**: Vitest for unit tests, Playwright for web E2E tests
-- **Deployment**: Cloudflare Workers platform with GitHub Actions CI/CD
+- **Deployment**: Cloudflare Workers platform; GitHub Actions runs checks (CI/Mobile CI) automatically, production deploys are manual-only (`deploy.yml` is `workflow_dispatch`). See `docs/DEPLOYMENT_GUIDE.md`
 
 ## Discord Bot Configuration
 
@@ -115,7 +115,7 @@ Backend API built with Hono and deployed on Cloudflare Workers, providing the co
 #### Architecture
 
 - **Framework**: Hono for lightweight HTTP handling
-- **Authentication**: GitHub OAuth2 flow with JWT session management.
+- **Authentication**: Email/password + GitHub/Discord OAuth2 flow with JWT session management. Only `Authorization: Bearer` headers are accepted (no query-string tokens); sensitive URL parameters are redacted from logs.
 - **AI Gateway & BYOK**: Routing through Cloudflare AI Gateway, plus support for user-configured custom AI providers (OpenAI, Anthropic, DeepSeek, Groq, Custom) using application-layer AES-GCM encryption for stored API keys.
 - **Security**: Robust CORS configuration and `authMiddleware` for protecting sensitive endpoints.
 - **Streaming**: Real-time streaming capabilities for AI responses.
@@ -138,8 +138,8 @@ Backend API built with Hono and deployed on Cloudflare Workers, providing the co
 
 #### Next Steps
 
-- [ ] Add rate limiting to prevent abuse
-- [ ] Implement request/response logging for debugging
+- [x] Add rate limiting to prevent abuse (Workers Rate Limiting bindings)
+- [x] Implement request/response logging for debugging (structured JSON, sensitive query parameters redacted)
 - [ ] Add more comprehensive API documentation
 
 ### 4. @magicappdev/cli

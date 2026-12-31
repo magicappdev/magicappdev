@@ -347,19 +347,6 @@ export class ApiClient {
     return res.message;
   }
 
-  async submitContactForm(data: {
-    name: string;
-    email: string;
-    subject: string;
-    message: string;
-    turnstileToken?: string;
-  }): Promise<{ success: boolean }> {
-    return this.request("/contact", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
-  }
-
   async getTickets(): Promise<Ticket[]> {
     return this.unwrap<Ticket[]>("/tickets");
   }
