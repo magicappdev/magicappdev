@@ -32,4 +32,18 @@ assign("Document", win.Document);
 assign("NodeList", win.NodeList);
 assign("HTMLCollection", win.HTMLCollection);
 
+// jsdom has no IntersectionObserver; framer-motion (Button/Card) needs one.
+class IntersectionObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+assign(
+  "IntersectionObserver",
+  IntersectionObserverStub as unknown as typeof IntersectionObserver,
+);
+
 export {};

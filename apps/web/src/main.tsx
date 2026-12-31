@@ -16,6 +16,7 @@ import ProjectPreviewPage from "./pages/projects/preview";
 import ProjectSettingsPage from "./pages/projects/settings";
 import ProjectWorkspacePage from "./pages/projects/workspace";
 import SettingsPage from "./pages/settings/page";
+import SharedProjectPage from "./pages/share/page";
 import TicketDetailPage from "./pages/tickets/detail";
 import TicketsPage from "./pages/tickets/page";
 import ProjectWizardPage from "./pages/wizard/page";
@@ -32,6 +33,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route path="/share/:token" element={<SharedProjectPage />} />
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
