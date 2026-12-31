@@ -2,20 +2,22 @@
  * Doctor command - Diagnose project issues
  */
 
+import * as fs from "node:fs";
+import * as path from "node:path";
+
+import { Command } from "commander";
+import { execa } from "execa";
+
+import { createSpinner } from "../lib/spinner.js";
 import {
-  header,
-  success,
+  divider,
   error,
-  warn,
+  header,
   info,
   newline,
-  divider,
+  success,
+  warn,
 } from "../lib/ui.js";
-import { createSpinner } from "../lib/spinner.js";
-import { Command } from "commander";
-import * as path from "node:path";
-import * as fs from "node:fs";
-import { execa } from "execa";
 
 interface DoctorCheck {
   name: string;

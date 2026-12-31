@@ -1,21 +1,23 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import {
-  Monitor,
-  RefreshCw,
-  Maximize2,
-  Minimize2,
-  Smartphone,
-  Tablet,
-  MonitorPlay,
   AlertTriangle,
   Loader2,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  MonitorPlay,
+  RefreshCw,
+  Smartphone,
+  Tablet,
   Terminal,
   XCircle,
 } from "lucide-react";
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Typography } from "./Typography";
-import { Button } from "./Button";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+
 import { cn } from "@/lib/utils";
+
+import { Button } from "./Button";
+import { Typography } from "./Typography";
 
 export interface PreviewFile {
   path: string;

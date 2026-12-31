@@ -2,12 +2,13 @@
  * AI Keys management routes
  */
 
-import { getEncryptionSecret } from "../utils/secrets.js";
-import { encryptApiKey } from "../utils/encryption.js";
 import { userAiKeys } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
+import { encryptApiKey } from "../utils/encryption.js";
+import { getEncryptionSecret } from "../utils/secrets.js";
 
 export const aiKeysRoutes = new Hono<AppContext>();
 

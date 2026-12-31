@@ -1,4 +1,5 @@
 import { ApiClient } from "@magicappdev/shared";
+
 import { loadConfig } from "./config.js";
 const config = await loadConfig();
 const API_URL =

@@ -1,9 +1,10 @@
+import { describe, expect, it } from "vitest";
+
 import {
   QUICK_SUGGESTIONS,
   TEMPLATE_CATEGORIES,
   TEMPLATES,
 } from "../templates";
-import { describe, it, expect } from "vitest";
 
 describe("chat templates", () => {
   it("QUICK_SUGGESTIONS is derived from shared presets and has prompt strings", () => {

@@ -1,10 +1,11 @@
+import { Hono } from "hono";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
 import {
   rateLimitMiddleware,
   shouldSkipRateLimit,
 } from "../middlewares/rate-limit.js";
-import { describe, expect, it, vi, beforeAll, afterAll } from "vitest";
 import type { AppContext } from "../types.js";
-import { Hono } from "hono";
 
 type MockRateLimit = {
   limit: ReturnType<typeof vi.fn>;

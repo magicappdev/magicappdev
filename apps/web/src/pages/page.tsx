@@ -3,13 +3,14 @@ import {
   Bot,
   Rocket,
   Smartphone,
-  Terminal,
   Sparkles,
+  Terminal,
 } from "lucide-react";
-import { Typography } from "@/components/ui/Typography";
+import { Link } from "react-router-dom";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Link } from "react-router-dom";
+import { Typography } from "@/components/ui/Typography";
 
 export default function HomePage() {
   return (

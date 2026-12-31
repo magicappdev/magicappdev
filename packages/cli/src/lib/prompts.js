@@ -1,8 +1,8 @@
+import chalk from "chalk";
 /**
  * Interactive prompts for user input
  */
 import prompts from "prompts";
-import chalk from "chalk";
 // Handle Ctrl+C in prompts - exit cleanly
 const onCancel = () => {
   console.log(chalk.dim("\nCancelled."));

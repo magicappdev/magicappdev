@@ -9,8 +9,8 @@
  */
 
 import {
-  WORKERS_AI_MODELS,
   extractWorkersAiText,
+  WORKERS_AI_MODELS,
 } from "@magicappdev/shared/constants";
 import { DurableObject } from "cloudflare:workers";
 

@@ -3,13 +3,14 @@
  * Uses native WebSocket with partykit-compatible URL
  */
 
-import { header, logo, info } from "../lib/ui.js";
-import { AGENT_HOST } from "../lib/api.js";
+import chalk from "chalk";
 import { Command } from "commander";
+import ora from "ora";
 import prompts from "prompts";
 import WebSocket from "ws";
-import chalk from "chalk";
-import ora from "ora";
+
+import { AGENT_HOST } from "../lib/api.js";
+import { header, info, logo } from "../lib/ui.js";
 
 interface AgentMessage {
   type: string;

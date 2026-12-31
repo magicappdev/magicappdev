@@ -1,4 +1,4 @@
-import { Monitor, Code } from "lucide-react";
+import { Code, Monitor } from "lucide-react";
 
 export type PreviewMode = "cloud" | "live";
 

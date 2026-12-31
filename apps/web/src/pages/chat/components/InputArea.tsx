@@ -8,10 +8,12 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { StitchPreviewCard } from "./StitchPreviewCard.js";
+import { useEffect, useRef, useState } from "react";
+
 import { GitHubIcon } from "@/components/ui/GitHubIcon";
-import { useRef, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+
+import { StitchPreviewCard } from "./StitchPreviewCard.js";
 
 interface InputAreaProps {
   input: string;

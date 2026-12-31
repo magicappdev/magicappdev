@@ -2,10 +2,11 @@
  * Component tests for TemplateCustomizer.tsx
  */
 
-import { TemplateCustomizer } from "@/components/admin/TemplateCustomizer";
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { TemplateCustomizer } from "@/components/admin/TemplateCustomizer";
 
 const mockTemplate = {
   id: "saas-starter",

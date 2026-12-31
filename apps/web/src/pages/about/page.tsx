@@ -1,9 +1,10 @@
-import { Sparkles, Code2, Rocket, Users, Shield, Zap } from "lucide-react";
-import { Typography } from "@/components/ui/Typography";
+import { Code2, Rocket, Shield, Sparkles, Users, Zap } from "lucide-react";
+import React from "react";
+import { Link } from "react-router-dom";
+
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { Link } from "react-router-dom";
-import React from "react";
+import { Typography } from "@/components/ui/Typography";
 
 export default function AboutPage() {
   return (

@@ -3,6 +3,7 @@
  */
 
 import { sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { users } from "./users.js";
 
 /** API Keys table */

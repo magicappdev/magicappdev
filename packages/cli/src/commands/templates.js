@@ -1,14 +1,16 @@
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { Command } from "commander";
+
 import {
-  fetchTemplateIndex,
   fetchTemplate,
   fetchTemplateFile,
+  fetchTemplateIndex,
   getTemplateCacheDir,
 } from "../lib/github.js";
-import { mkdir, writeFile, readFile } from "node:fs/promises";
-import { success, error, info } from "../lib/ui.js";
-import { existsSync } from "node:fs";
-import { Command } from "commander";
-import { join } from "node:path";
+import { error, info, success } from "../lib/ui.js";
 async function ensureDir(dir) {
   if (!existsSync(dir)) {
     await mkdir(dir, { recursive: true });

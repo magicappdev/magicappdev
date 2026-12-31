@@ -4,8 +4,8 @@
  * MagicAppDev API - Cloudflare Workers backend
  */
 
-import type { Env } from "./types.js";
 import { createApp } from "./app.js";
+import type { Env } from "./types.js";
 
 const app = createApp();
 

@@ -1,12 +1,14 @@
+import http from "http";
+
+import { Command } from "commander";
+import open from "open";
+
+import { api } from "../lib/api.js";
+import { loadConfig, saveConfig } from "../lib/config.js";
 /**
  * Auth commands - Login and logout
  */
-import { header, logo, success, error, info, command } from "../lib/ui.js";
-import { saveConfig, loadConfig } from "../lib/config.js";
-import { api } from "../lib/api.js";
-import { Command } from "commander";
-import open from "open";
-import http from "http";
+import { command, error, header, info, logo, success } from "../lib/ui.js";
 export const authCommand = new Command("auth")
   .description("Authentication commands")
   .addHelpText(

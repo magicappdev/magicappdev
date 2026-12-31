@@ -1,15 +1,16 @@
+import { describe, expect, it } from "vitest";
+
 import {
   BYOK_DEFAULT_MODELS,
   DEFAULT_WORKERS_AI_CHAT_MODEL,
   EMBEDDING_MODEL,
+  extractWorkersAiText,
+  getByokDefaultModel,
   MODEL_CATALOG,
+  resolveWorkersAiModel,
   WORKERS_AI_MODELS,
   WORKERS_AI_ROUTES,
-  getByokDefaultModel,
-  extractWorkersAiText,
-  resolveWorkersAiModel,
 } from "../constants/models";
-import { describe, expect, it } from "vitest";
 
 describe("model registry", () => {
   it("exposes every Workers AI route", () => {

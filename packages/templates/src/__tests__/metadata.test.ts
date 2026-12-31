@@ -1,6 +1,7 @@
-import type { ProjectFramework, TemplateCategory } from "../types.js";
+import { describe, expect, it } from "vitest";
+
 import { builtInTemplates, registry } from "../index.js";
-import { describe, it, expect } from "vitest";
+import type { ProjectFramework, TemplateCategory } from "../types.js";
 
 const VALID_CATEGORIES: TemplateCategory[] = [
   "app",

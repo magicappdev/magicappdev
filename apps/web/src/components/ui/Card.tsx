@@ -1,5 +1,6 @@
 import { HTMLMotionProps, motion } from "framer-motion";
-import { HTMLAttributes, forwardRef } from "react";
+import { forwardRef, HTMLAttributes } from "react";
+
 import { cn } from "@/lib/utils";
 
 interface CardProps extends Omit<HTMLMotionProps<"div">, "ref"> {

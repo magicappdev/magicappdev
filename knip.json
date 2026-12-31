@@ -6,8 +6,8 @@
     "packages/*": {}
   },
   "typescript": true,
-  "eslint": true,
-  "prettier": true,
+  "eslint": false,
+  "prettier": false,
   "ignore": [
     "knip.json",
     "**/*.d.ts",
@@ -46,10 +46,7 @@
     "@types/jsdom",
     "jsdom",
     "@commitlint/config-conventional",
-    "@conventional-changelog/git-client",
-    "@eslint/js",
-    "expo-asset",
-    "expo-updates"
+    "@conventional-changelog/git-client"
   ],
   "ignoreBinaries": [],
   "ignoreExportsUsedInFile": true,

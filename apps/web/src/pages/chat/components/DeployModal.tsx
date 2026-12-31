@@ -1,5 +1,5 @@
+import { Button, Dialog } from "@cloudflare/kumo";
 import { Cloud, ExternalLink, X } from "lucide-react";
-import { Dialog, Button } from "@cloudflare/kumo";
 
 interface GeneratedProject {
   projectName: string;

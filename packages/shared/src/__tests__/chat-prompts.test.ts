@@ -1,10 +1,11 @@
+import { describe, expect, it } from "vitest";
+
 import {
+  FOLLOW_UP_PROMPTS,
   getPromptPresets,
   getPromptPresetsAsStrings,
   STARTER_PROMPTS,
-  FOLLOW_UP_PROMPTS,
 } from "../utils/chat-prompts";
-import { describe, it, expect } from "vitest";
 
 describe("chat-prompts", () => {
   it("returns starter prompts when messageCount is 0", () => {

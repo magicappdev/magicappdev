@@ -1,13 +1,15 @@
+import React, { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
+
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { GitHubIcon } from "@/components/ui/GitHubIcon";
+import { Input } from "@/components/ui/Input";
 import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
 import { Typography } from "@/components/ui/Typography";
-import { GitHubIcon } from "@/components/ui/GitHubIcon";
-import { useAuth } from "../../contexts/AuthContext";
-import { Navigate, Link } from "react-router-dom";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
-import { Card } from "@/components/ui/Card";
-import React, { useState } from "react";
 import { api } from "@/lib/api";
+
+import { useAuth } from "../../contexts/AuthContext";
 
 export default function RegisterPage() {
   const { user, loginWithGitHub, loginWithDiscord, isLoading } = useAuth();

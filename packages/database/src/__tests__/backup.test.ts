@@ -1,3 +1,5 @@
+import { describe, expect, it } from "vitest";
+
 import {
   BACKUP_FILE_PREFIX,
   buildBackupFilename,
@@ -5,7 +7,6 @@ import {
   isRemoteBackup,
   isRestore,
 } from "../backup.js";
-import { describe, expect, it } from "vitest";
 
 describe("backup utilities", () => {
   it("builds a timestamped filename", () => {

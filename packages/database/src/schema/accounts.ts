@@ -5,6 +5,7 @@
  */
 
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { users } from "./users.js";
 
 /** Accounts table */

@@ -1,4 +1,5 @@
 import { Check, ShieldAlert, X } from "lucide-react";
+
 import { cn } from "@/lib/utils.js";
 
 /** Mirrors the agent's PendingApproval WS payload (see packages/agent). */

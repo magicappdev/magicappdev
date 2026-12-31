@@ -7,10 +7,10 @@
  * searches server-side data (projects) that requires auth scoping.
  */
 
-import { and, desc, eq, like, or } from "@magicappdev/database";
-import { projects } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
+import { and, desc, eq, like, or, projects } from "@magicappdev/database";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const searchRoutes = new Hono<AppContext>();
 

@@ -37,7 +37,7 @@ generateTemplate("blank-app", { name: "MyApp" });
 ### Advanced Usage
 
 ```typescript
-import { registry, generateComponent } from "@magicappdev/templates";
+import { generateComponent, registry } from "@magicappdev/templates";
 
 // Register a custom template
 registry.addTemplate("custom-app", {/* template config */});

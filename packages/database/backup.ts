@@ -10,15 +10,16 @@
  * production data manually via the Cloudflare dashboard.
  */
 
+import { spawn } from "node:child_process";
+import * as fs from "node:fs";
+import * as path from "node:path";
+
 import {
   buildBackupFilename,
   getRestoreFile,
   isRemoteBackup,
   isRestore,
 } from "./src/backup.js";
-import { spawn } from "node:child_process";
-import * as path from "node:path";
-import * as fs from "node:fs";
 
 const DB_NAME = "magicappdev-db";
 const WRANGLER_TOML = path.join(process.cwd(), "wrangler.toml");

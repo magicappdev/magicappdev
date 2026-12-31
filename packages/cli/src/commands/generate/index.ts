@@ -3,25 +3,26 @@
  */
 
 import {
+  buttonComponentTemplate,
   generateApp,
   generateComponent,
-  buttonComponentTemplate,
   generateScreen,
-  screenTemplate,
   registry,
+  screenTemplate,
 } from "@magicappdev/templates-engine";
+import { Command } from "commander";
+
+import { promptConfirm, promptSelect, promptText } from "../../lib/prompts.js";
+import { withSpinner } from "../../lib/spinner.js";
 import {
-  header,
-  success,
   error,
-  warn,
+  header,
   info,
   keyValue,
   newline,
+  success,
+  warn,
 } from "../../lib/ui.js";
-import { promptText, promptSelect, promptConfirm } from "../../lib/prompts.js";
-import { withSpinner } from "../../lib/spinner.js";
-import { Command } from "commander";
 
 interface GenerateOptions {
   path?: string;

@@ -7,7 +7,7 @@ import {
   registry,
   saasTemplate,
 } from "@magicappdev/templates-engine";
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("Template Registry", () => {
   it("should register all built-in templates", () => {

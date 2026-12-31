@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { userAiKeys } from "@magicappdev/database";
-import { encryptApiKey } from "../utils/encryption.js";
-import { aiKeysRoutes } from "../routes/ai-keys.js";
-import type { AppContext } from "../types.js";
-import { aiRoutes } from "../routes/ai.js";
 import { Hono } from "hono";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { aiKeysRoutes } from "../routes/ai-keys.js";
+import { aiRoutes } from "../routes/ai.js";
+import type { AppContext } from "../types.js";
+import { encryptApiKey } from "../utils/encryption.js";
 
 type StoredAiKey = typeof userAiKeys.$inferInsert;
 

@@ -22,9 +22,9 @@
   "scripts": {
     "build": "tsc -p tsconfig.lib.json",
     "dev": "tsx src/cli.ts",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "typecheck": "tsc -b"
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "typecheck": "bun check -b"
   },
   "dependencies": {
     "@magicappdev/shared": "workspace:*",
@@ -43,10 +43,7 @@
     "@types/node": "^26.4.1",
     "@types/prompts": "^2.4.0",
     "@types/ws": "^8.18.2",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "tsx": "^4.23.13",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.79.0"
+    "typescript": "~5.9.3"
   }
 }

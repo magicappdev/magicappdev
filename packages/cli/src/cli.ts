@@ -2,17 +2,19 @@
  * MagicAppDev CLI
  */
 
-import { generateCommand } from "./commands/generate/index.js";
-import { completionsCommand } from "./commands/completions.js";
-import { templatesCommand } from "./commands/templates.js";
-import { doctorCommand } from "./commands/doctor.js";
-import { cloneCommand } from "./commands/clone.js";
-import { initCommand } from "./commands/init.js";
-import { chatCommand } from "./commands/chat.js";
-import { authCommand } from "./commands/auth.js";
-import { mcpCommand } from "./commands/mcp.js";
 import { createRequire } from "module";
+
 import { Command } from "commander";
+
+import { authCommand } from "./commands/auth.js";
+import { chatCommand } from "./commands/chat.js";
+import { cloneCommand } from "./commands/clone.js";
+import { completionsCommand } from "./commands/completions.js";
+import { doctorCommand } from "./commands/doctor.js";
+import { generateCommand } from "./commands/generate/index.js";
+import { initCommand } from "./commands/init.js";
+import { mcpCommand } from "./commands/mcp.js";
+import { templatesCommand } from "./commands/templates.js";
 const require = createRequire(import.meta.url);
 const pkg = require("../package.json");
 

@@ -8,15 +8,15 @@
     "clean": "rimraf dist node_modules",
     "deploy": "npx wrangler deploy -c wrangler.toml",
     "dev": "vite -m dev",
-    "format": "prettier --write .",
-    "lint": "eslint . --ignore-pattern '*.d.ts'",
-    "lint:fix": "eslint --fix .",
+    "format": "bun fmt",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "preview": "wrangler dev",
     "test:e2e": "playwright test",
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:ui": "playwright test --ui",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@cloudflare/kumo": "^2.13.2",
@@ -42,7 +42,6 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@eslint/css": "^0.14.1",
     "@playwright/test": "^1.62.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/react": "^16.3.3",
@@ -53,14 +52,11 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.5.4",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "jsdom": "^31.3.0",
     "postcss": "^8.5.27",
     "rimraf": "^6.0.1",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.79.0",
     "vite": "^8.4.1",
     "wrangler": "^4.177.0"
   }

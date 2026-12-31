@@ -1,6 +1,7 @@
-import { setCurrentVM, toProjectFiles } from "@/lib/webcontainer";
-import { useEffect, useRef, useState } from "react";
 import StackBlitzSDK from "@stackblitz/sdk";
+import { useEffect, useRef, useState } from "react";
+
+import { setCurrentVM, toProjectFiles } from "@/lib/webcontainer";
 
 interface WebContainerPreviewProps {
   files: Array<{ path: string; content: string }>;

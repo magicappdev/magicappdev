@@ -395,7 +395,7 @@ Expo Router mobile application mirroring the web interface features, providing o
 
 ### GitHub Actions
 
-- **ci.yml**: Formatting check, lint, typecheck, build, tests, Expo dependency check, mobile `check`, Playwright, knip, audit.
+- **ci.yml**: Formatting check, lint, typecheck, build, tests, Expo dependency check, mobile `check:all`, Playwright, knip, audit.
 - **deploy.yml**: D1 production migrations, then API, agent, llmchat, and web deploys on merge to `main`.
 - **mobile.yml** / **mobile-release.yml**: Root monorepo mobile CI, export, optional EAS Build/Update when `EXPO_TOKEN` is set.
 - Nested `apps/mobile/.github/workflows/` stays the workflow root when operating as the mobile repo.
@@ -485,7 +485,7 @@ Expo Router mobile application mirroring the web interface features, providing o
 Always run from the repo root with Bun:
 
 - `bun install`
-- `bun run check`
+- `bun run check:all`
 - `bun run build`
 - `bun run typecheck`
 - `bun run test`
@@ -514,7 +514,9 @@ Always run from the repo root with Bun:
 
 - Use `bunx expo install --fix`, not `npx expo install --fix` (`devEngines` is Bun).
 - `expo-doctor` npm-explain checks fail in this Bun workspace; treat those three failures as non-blocking.
-- Mobile ESLint must ignore `dist/`, `dist-web/`, and `dist-android/`.
+- Mobile lint ignores live in root `bunfig.toml` `[lint]`: `dist/`, `dist-web/`, `dist-android/`, `android/`, and `.expo`.
+- `bun fmt`, `bun lint`, and `bun check` require Bun 1.5+. CI pins `1.5.0`.
+- Root, mobile, and llmchat aggregate scripts are `check:all` so `bun check` is the typechecker.
 - Shared `scripts/fix-imports.js` must rewrite both `./` and `../` dist imports to `.js` so Node ESM can load `@magicappdev/shared/api`.
 - Production web chat must target `magicappdev-agent`, not `magicappdev-agent-minimal`.
 - Wrangler config files under `packages/*` and `apps/*` are gitignored.
@@ -547,16 +549,16 @@ Always run these commands from the root directory using Bun.
 
 - **Build Everything**: `bun run build` (uses Turborepo)
 - **Build Package**: `turbo build --filter=@magicappdev/<package-name>`
-- **Format Code**: `bun run format` (runs Prettier)
-- **Fix Linting**: `bun run lint:fix` (runs ESLint)
-- **Typecheck All**: `bun run typecheck` (Turborepo + TypeScript)
-- **Full Check**: `bun run check` (turbo build+lint+typecheck+test, then mobile check)
+- **Format Code**: `bun run format` (runs `bun fmt`)
+- **Fix Linting**: `bun run lint:fix` (runs `bun lint --fix`)
+- **Typecheck All**: `bun run typecheck` (Turborepo + `bun check`)
+- **Full Check**: `bun run check:all` (turbo build+lint+typecheck+test, then mobile check:all)
 
 ### 2. Code Style Guidelines
 
-#### Formatting (Prettier)
+#### Formatting (`bun fmt`)
 
-Adhere to the `.prettierrc` configuration:
+Adhere to the `[fmt]` section in `bunfig.toml`:
 
 - **Width**: 80 characters
 - **Indentation**: 2 spaces (no tabs)
@@ -568,7 +570,7 @@ Adhere to the `.prettierrc` configuration:
 #### Imports & Modules
 
 - **Extensions**: Always use explicit `.js` extensions for local imports in TypeScript files (e.g., `import { foo } from "./foo.js"`).
-- **Organization**: Imports are automatically sorted (External > Workspace > Relative).
+- **Organization**: Imports are automatically sorted by `bun fmt` (`sortImports`).
 - **Workspace Packages**: Use `@magicappdev/` prefix for internal dependencies.
 
 #### TypeScript & Types

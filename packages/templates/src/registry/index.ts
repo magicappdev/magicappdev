@@ -2,13 +2,14 @@
  * Template registry for managing and accessing templates
  */
 
+import type { ProjectFramework } from "@magicappdev/shared";
+
+import type { Template, TemplateCategory, TemplateMetadata } from "../types.js";
 import {
   compileFilePath,
   compileTemplate,
   evaluateCondition,
 } from "../utils/index.js";
-import type { Template, TemplateCategory, TemplateMetadata } from "../types.js";
-import type { ProjectFramework } from "@magicappdev/shared";
 
 export interface GeneratedFile {
   path: string;
@@ -111,7 +112,6 @@ class TemplateRegistry {
   /** Get template metadata only (without files) */
   getMetadata(): TemplateMetadata[] {
     return this.getAll().map(
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       ({ files, variables, dependencies, devDependencies, ...metadata }) =>
         metadata,
     );

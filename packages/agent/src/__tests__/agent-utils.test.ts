@@ -1,8 +1,9 @@
+import { describe, expect, it } from "vitest";
+
 import {
   safeGlobToRegExp,
   validateProjectFilePath,
 } from "../lib/agent-utils.js";
-import { describe, expect, it } from "vitest";
 
 describe("safeGlobToRegExp", () => {
   it("matches literal paths exactly", () => {

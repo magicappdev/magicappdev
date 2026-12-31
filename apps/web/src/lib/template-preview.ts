@@ -4,8 +4,8 @@
  */
 
 import {
-  compileTemplate,
   compileFilePath,
+  compileTemplate,
   evaluateCondition,
 } from "@magicappdev/templates-engine";
 import type { Template, TemplateVariable } from "@magicappdev/templates-engine";

@@ -328,7 +328,6 @@ export default function ProjectDetailScreen() {
       });
 
       // Navigate to chat with the session id
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       router.push({
         pathname: "/chat" as any,
         params: { sessionId: session.id, projectId: id },

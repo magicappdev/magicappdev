@@ -2,10 +2,12 @@
  * Completions command - Generate shell completion scripts
  */
 
-import { success, error, info, newline } from "../lib/ui.js";
 import * as fs from "node:fs/promises";
-import { Command } from "commander";
 import * as path from "node:path";
+
+import { Command } from "commander";
+
+import { error, info, newline, success } from "../lib/ui.js";
 
 interface CompletionOptions {
   print?: boolean;

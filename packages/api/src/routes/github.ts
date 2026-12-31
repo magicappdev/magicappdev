@@ -4,11 +4,12 @@
  * POST /github/push-repo — creates/pushes an existing project's files to GitHub
  */
 
-import { mapWithConcurrency } from "@magicappdev/shared/utils/concurrency";
 import { schema } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { eq, and } from "drizzle-orm";
+import { mapWithConcurrency } from "@magicappdev/shared/utils/concurrency";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export function normalizePath(rawPath: string): string {
   const parts = rawPath.split("/");

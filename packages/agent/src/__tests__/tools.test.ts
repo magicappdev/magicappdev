@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from "vitest";
+
 import {
   AGENT_TOOLS,
   createPendingApproval,
@@ -8,7 +10,6 @@ import {
   requiresApproval,
   type ToolCall,
 } from "../tools.js";
-import { describe, expect, it, vi } from "vitest";
 
 describe("requiresApproval", () => {
   it("does not require approval for read-only tools", () => {

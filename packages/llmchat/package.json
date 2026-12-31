@@ -4,25 +4,22 @@
   "description": "A simple chat application powered by Cloudflare Workers AI",
   "scripts": {
     "cf-typegen": "npx wrangler types",
-    "check": "tsc --noEmit && npx wrangler deploy --dry-run",
+    "check:all": "bun check && npx wrangler deploy --dry-run",
     "deploy": "npx wrangler deploy -c wrangler.jsonc",
     "dev": "npx wrangler dev -c wrangler.jsonc --persist-to ../../.wrangler/state",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "start": "npx wrangler dev -c wrangler.jsonc --persist-to ../../.wrangler/state",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "tsc -b"
+    "typecheck": "bun check -b"
   },
   "devDependencies": {
     "@magicappdev/database": "workspace:*",
     "@magicappdev/shared": "workspace:*",
     "@types/node": "^26.4.1",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.0",
     "wrangler": "^4.177.0"
   },

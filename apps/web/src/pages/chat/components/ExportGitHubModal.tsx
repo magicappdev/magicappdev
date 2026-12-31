@@ -1,7 +1,8 @@
-import { Dialog, Input, Button } from "@cloudflare/kumo";
-import { GitHubIcon } from "@/components/ui/GitHubIcon";
+import { Button, Dialog, Input } from "@cloudflare/kumo";
 import { Loader2, X } from "lucide-react";
 import { useState } from "react";
+
+import { GitHubIcon } from "@/components/ui/GitHubIcon";
 
 interface GeneratedProject {
   projectName: string;

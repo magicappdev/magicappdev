@@ -3,8 +3,9 @@
  */
 
 import { createMiddleware } from "hono/factory";
-import type { AppContext } from "../types.js";
 import { verify } from "hono/jwt";
+
+import type { AppContext } from "../types.js";
 
 /** JWT payload structure */
 interface JwtPayload {

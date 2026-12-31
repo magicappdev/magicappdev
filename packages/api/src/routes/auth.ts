@@ -2,13 +2,21 @@
  * Authentication routes
  */
 
-import { accounts, profiles, sessions, users } from "@magicappdev/database";
-import { verifyTurnstile } from "../utils/turnstile.js";
-import { eq, and, desc } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
-import { sign, verify } from "hono/jwt";
+import {
+  accounts,
+  and,
+  desc,
+  eq,
+  profiles,
+  sessions,
+  users,
+} from "@magicappdev/database";
 import bcrypt from "bcryptjs";
 import { Hono } from "hono";
+import { sign, verify } from "hono/jwt";
+
+import type { AppContext } from "../types.js";
+import { verifyTurnstile } from "../utils/turnstile.js";
 
 export const authRoutes = new Hono<AppContext>();
 
@@ -94,7 +102,12 @@ authRoutes.get("/check-session", async c => {
 
 // Manual Register
 authRoutes.post("/register", async c => {
-  const { email, password, name, turnstileToken } = await c.req.json();
+  const { email, password, name, turnstileToken } = await c.req.json<{
+    email?: string;
+    password?: string;
+    name?: string;
+    turnstileToken?: string;
+  }>();
   if (!email || !password || !name) {
     return c.json(
       {
@@ -162,7 +175,11 @@ authRoutes.post("/register", async c => {
 
 // Manual Login
 authRoutes.post("/login", async c => {
-  const { email, password, turnstileToken } = await c.req.json();
+  const { email, password, turnstileToken } = await c.req.json<{
+    email?: string;
+    password?: string;
+    turnstileToken?: string;
+  }>();
   if (!email || !password) {
     return c.json(
       {

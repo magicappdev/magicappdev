@@ -36,9 +36,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@eslint/js": "^9.25.1",
     "@types/react": "~19.3.4",
-    "eslint": "^10.17.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -46,14 +44,14 @@
     "android:release": "expo run:android --variant release",
     "build": "expo export --platform android --output-dir dist",
     "clean": "bun -e \"fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('.expo', { recursive: true, force: true })\"",
-    "check": "bun run lint:fix && bun run typecheck && bunx expo install --check && (bunx expo-doctor --verbose || echo 'expo-doctor: non-blocking npm explain failures in Bun workspace')",
+    "check:all": "bun run lint:fix && bun run typecheck && bunx expo install --check && (bunx expo-doctor --verbose || echo 'expo-doctor: non-blocking npm explain failures in Bun workspace')",
     "dev": "expo start",
     "export:android": "expo export --platform android",
     "ios": "expo run:ios",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
     "prebuild:android": "expo prebuild --platform android",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "bun check",
     "web": "expo start --web"
   }
 }

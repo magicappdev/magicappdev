@@ -6,11 +6,12 @@
  *   bun run seed --reset      # Wipe all data and reseed
  */
 
-import { generateSeedSQL, buildResetSQL } from "./src/seed.js";
 import { spawn } from "node:child_process";
-import * as path from "node:path";
-import * as os from "node:os";
 import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+
+import { buildResetSQL, generateSeedSQL } from "./src/seed.js";
 
 const DB_NAME = "magicappdev-db";
 const WRANGLER_TOML = path.join(process.cwd(), "wrangler.toml");

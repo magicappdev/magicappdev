@@ -1,24 +1,26 @@
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Home,
   Folder,
+  Home,
+  Info,
+  LogOut,
+  Mail,
   Menu,
   MessageSquare,
   Settings,
-  X,
-  LogOut,
-  Info,
-  Mail,
-  Ticket,
   ShieldCheck,
+  Ticket,
   Wand2,
+  X,
 } from "lucide-react";
-import { Link, useLocation, Navigate } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { useAuth } from "../../contexts/AuthContext";
 import { ReactNode, useState } from "react";
-import { Typography } from "./Typography";
-import { Button } from "./Button";
+import { Link, Navigate, useLocation } from "react-router-dom";
+
 import { cn } from "@/lib/utils";
+
+import { useAuth } from "../../contexts/AuthContext";
+import { Button } from "./Button";
+import { Typography } from "./Typography";
 
 interface AppShellProps {
   children: ReactNode;

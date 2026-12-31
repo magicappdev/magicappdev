@@ -1,4 +1,13 @@
+import { Button, TooltipProvider } from "@cloudflare/kumo";
 import {
+  DEFAULT_WORKERS_AI_CHAT_MODEL,
+  MODEL_CATALOG,
+  type ModelCatalogEntry,
+} from "@magicappdev/shared/constants";
+import { MessageType } from "@magicappdev/shared/types";
+import { getPromptPresets, type PromptPreset } from "@magicappdev/shared/utils";
+import {
+  Bot,
   ChevronDown,
   ChevronRight,
   Cloud,
@@ -8,44 +17,35 @@ import {
   Loader2,
   Sparkles,
   User as UserIcon,
-  Bot,
 } from "lucide-react";
-import {
-  DEFAULT_WORKERS_AI_CHAT_MODEL,
-  MODEL_CATALOG,
-  type ModelCatalogEntry,
-} from "@magicappdev/shared/constants";
-import {
-  isStitchConfigured,
-  generateStitchStarterScreen,
-  type StitchStarterScreen,
-} from "@/lib/stitch.js";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import { GitHubIcon } from "@/components/ui/GitHubIcon";
+import Preview, { type PreviewFile } from "@/components/ui/Preview.js";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   useAgentConnection,
   useAgentMessages,
   usePreviewErrorListener,
 } from "@/lib/agent-websocket.js";
-import { getPromptPresets, type PromptPreset } from "@magicappdev/shared/utils";
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import Preview, { type PreviewFile } from "@/components/ui/Preview.js";
-import { Button, TooltipProvider } from "@cloudflare/kumo";
-import { GitHubIcon } from "@/components/ui/GitHubIcon";
-import { MessageType } from "@magicappdev/shared/types";
-import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
-import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import {
+  generateStitchStarterScreen,
+  isStitchConfigured,
+  type StitchStarterScreen,
+} from "@/lib/stitch.js";
+import { cn } from "@/lib/utils";
 
 import {
-  TemplateGallery,
-  InputArea,
   DeployModal,
   ExportGitHubModal,
-  UpgradeModal,
-  PendingApprovals,
+  InputArea,
   type PendingApproval,
+  PendingApprovals,
+  TemplateGallery,
+  UpgradeModal,
 } from "./components/index.js";
-
 import { type Template } from "./templates.js";
 
 interface Message {

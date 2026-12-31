@@ -1,9 +1,10 @@
 import {
-  WORKERS_AI_MODELS,
   resolveWorkersAiModel,
+  WORKERS_AI_MODELS,
 } from "@magicappdev/shared/constants";
-import { ModelRouter } from "../lib/model-router.js";
 import { describe, expect, it } from "vitest";
+
+import { ModelRouter } from "../lib/model-router.js";
 
 describe("ModelRouter", () => {
   it("routes short prompts to the fast model", () => {

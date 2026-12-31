@@ -4,14 +4,21 @@
 
 import {
   adminApiKeys,
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  isNull,
   sessions,
+  sql,
   systemLogs,
   tickets,
   users,
 } from "@magicappdev/database";
-import { and, count, desc, eq, gt, isNull, sql } from "@magicappdev/database";
-import type { AppContext } from "../types.js";
 import { Hono } from "hono";
+
+import type { AppContext } from "../types.js";
 
 export const adminRoutes = new Hono<AppContext>();
 
@@ -102,13 +109,13 @@ adminRoutes.patch("/users/:id/role", async c => {
   const adminRole = c.get("userRole");
   const db = c.get("db");
   const targetUserId = c.req.param("id");
-  const { role } = await c.req.json();
+  const { role } = await c.req.json<{ role?: string }>();
 
   if (adminRole !== "admin") {
     return c.json({ error: "Forbidden" }, 403);
   }
 
-  if (!["admin", "user"].includes(role)) {
+  if (role !== "admin" && role !== "user") {
     return c.json({ error: "Invalid role" }, 400);
   }
 

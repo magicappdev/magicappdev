@@ -3,10 +3,10 @@
  * Uses Cloudflare Workers Rate Limiting bindings (no KV on the hot path).
  */
 
-import { createMiddleware } from "hono/factory";
-import type { AppContext } from "../types.js";
-import type { Env } from "../types.js";
 import type { Context } from "hono";
+import { createMiddleware } from "hono/factory";
+
+import type { AppContext, Env } from "../types.js";
 
 interface RateLimitConfig {
   requests: number;

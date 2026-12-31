@@ -1,23 +1,25 @@
 import {
+  BYOK_DEFAULT_MODELS,
+  getByokDefaultModel,
+} from "@magicappdev/shared/constants";
+import {
+  AlertCircle,
+  CheckCircle2,
+  HelpCircle,
   Key,
   Loader2,
   Plus,
   Trash2,
-  CheckCircle2,
-  AlertCircle,
-  HelpCircle,
 } from "lucide-react";
-import {
-  BYOK_DEFAULT_MODELS,
-  getByokDefaultModel,
-} from "@magicappdev/shared/constants";
-import { Typography } from "@/components/ui/Typography";
-import { useAuth } from "../../contexts/AuthContext";
+import { useEffect, useState } from "react";
+
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 import { Card } from "@/components/ui/Card";
-import { useState, useEffect } from "react";
+import { Input } from "@/components/ui/Input";
+import { Typography } from "@/components/ui/Typography";
 import { api } from "@/lib/api";
+
+import { useAuth } from "../../contexts/AuthContext";
 
 interface UserAiKey {
   id: string;

@@ -2,7 +2,8 @@
  * Chat Messages table schema
  */
 
-import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+
 import { chatSessions } from "./chat-sessions.js";
 
 export const chatMessages = sqliteTable("chat_messages", {

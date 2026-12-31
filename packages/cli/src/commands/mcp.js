@@ -1,20 +1,21 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 /**
  * MCP command - Manage and test MCP (Model Context Protocol) server connections
  */
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import {
-  header,
-  error,
-  success,
-  info,
-  warn,
-  newline,
-  divider,
-} from "../lib/ui.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { Command } from "commander";
 import chalk from "chalk";
+import { Command } from "commander";
 import ora from "ora";
+
+import {
+  divider,
+  error,
+  header,
+  info,
+  newline,
+  success,
+  warn,
+} from "../lib/ui.js";
 /**
  * Test an MCP server connection by connecting, listing tools, then disconnecting
  */
