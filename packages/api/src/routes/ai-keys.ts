@@ -7,6 +7,14 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import type { AppContext } from "../types.js";
+import {
+  isPlausibleByokApiKey,
+  isSupportedByokProvider,
+  normalizeByokBaseUrl,
+  normalizeByokModelName,
+  normalizeByokProvider,
+  SUPPORTED_BYOK_PROVIDERS,
+} from "../utils/byok-providers.js";
 import { encryptApiKey } from "../utils/encryption.js";
 import { getEncryptionSecret } from "../utils/secrets.js";
 
@@ -83,7 +91,8 @@ aiKeysRoutes.post("/", async c => {
     isDefault?: boolean;
   }>();
 
-  const { provider, apiKey, baseUrl, modelName, isDefault = false } = body;
+  const { apiKey, baseUrl, modelName, isDefault = false } = body;
+  const provider = normalizeByokProvider(body.provider);
 
   if (!provider || !apiKey) {
     return c.json(
@@ -98,11 +107,73 @@ aiKeysRoutes.post("/", async c => {
     );
   }
 
+  if (!isSupportedByokProvider(provider)) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "INVALID_PROVIDER",
+          message: `Unsupported provider "${provider}". Supported providers: ${SUPPORTED_BYOK_PROVIDERS.join(", ")}`,
+        },
+      },
+      400,
+    );
+  }
+
+  if (typeof apiKey !== "string" || !isPlausibleByokApiKey(apiKey)) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "INVALID_API_KEY",
+          message:
+            "apiKey must be a single token of at least 8 characters without whitespace",
+        },
+      },
+      400,
+    );
+  }
+
+  const normalizedBaseUrl =
+    baseUrl && baseUrl.trim() ? normalizeByokBaseUrl(baseUrl) : null;
+  if (baseUrl && baseUrl.trim() && !normalizedBaseUrl) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "INVALID_BASE_URL",
+          message:
+            "baseUrl must be a valid https URL (http is only allowed for localhost)",
+        },
+      },
+      400,
+    );
+  }
+
+  const normalizedModelName = normalizeByokModelName(modelName);
+  if (modelName && modelName.trim() && !normalizedModelName) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "INVALID_MODEL_NAME",
+          message: "modelName must be a single token of at most 200 characters",
+        },
+      },
+      400,
+    );
+  }
+
+  const trimmedApiKey = apiKey.trim();
+
   try {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
     const encryptionSecret = getEncryptionSecret(c.env);
-    const encryptedApiKey = await encryptApiKey(apiKey, encryptionSecret);
+    const encryptedApiKey = await encryptApiKey(
+      trimmedApiKey,
+      encryptionSecret,
+    );
 
     if (isDefault) {
       await db
@@ -116,8 +187,8 @@ aiKeysRoutes.post("/", async c => {
       userId,
       provider,
       apiKey: encryptedApiKey,
-      baseUrl: baseUrl || null,
-      modelName: modelName || null,
+      baseUrl: normalizedBaseUrl,
+      modelName: normalizedModelName,
       isDefault,
       createdAt: now,
       updatedAt: now,
@@ -128,8 +199,8 @@ aiKeysRoutes.post("/", async c => {
       data: {
         id,
         provider,
-        baseUrl: baseUrl || null,
-        modelName: modelName || null,
+        baseUrl: normalizedBaseUrl,
+        modelName: normalizedModelName,
         isDefault,
       },
     });

@@ -19,6 +19,7 @@ import { exportRoutes } from "./routes/export.js";
 import { githubRoutes } from "./routes/github.js";
 import { projectFilesRoutes } from "./routes/project-files.js";
 import { projectsRoutes } from "./routes/projects.js";
+import { publicShareRoutes } from "./routes/public-share.js";
 import { searchRoutes } from "./routes/search.js";
 import { ticketsRoutes } from "./routes/tickets.js";
 import type { AppContext } from "./types.js";
@@ -97,6 +98,11 @@ export function createApp() {
   app.use("/auth/account", authMiddleware);
   app.use("/auth/link/*", authMiddleware);
   app.route("/auth", authRoutes);
+
+  // Public read-only project sharing. Mounted before the authenticated
+  // /projects routes: the (hashed) share token is the only credential and
+  // the response is an allow-listed, secret-free snapshot.
+  app.route("/public/share", publicShareRoutes);
 
   // Protected routes
   app.use("/projects*", authMiddleware);

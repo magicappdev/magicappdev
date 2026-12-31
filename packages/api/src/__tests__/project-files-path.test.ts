@@ -22,6 +22,9 @@ const project: Project = {
   config: null,
   githubUrl: null,
   deploymentUrl: null,
+  shareEnabled: false,
+  shareTokenHash: null,
+  shareTokenCreatedAt: null,
   createdAt: now,
   updatedAt: now,
 };

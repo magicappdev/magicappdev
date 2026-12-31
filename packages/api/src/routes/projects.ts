@@ -14,8 +14,16 @@ import {
 import { Hono } from "hono";
 
 import type { AppContext } from "../types.js";
+import { generateShareToken, hashShareToken } from "../utils/project-share.js";
 
 export const projectsRoutes = new Hono<AppContext>();
+
+/** Remove server-only share secrets from a project row before returning it. */
+function stripShareSecrets<T extends Record<string, unknown>>(project: T): T {
+  const copy = { ...project };
+  delete copy.shareTokenHash;
+  return copy;
+}
 
 // List projects (supports ?search= against name/description/slug)
 projectsRoutes.get("/", async c => {
@@ -55,7 +63,9 @@ projectsRoutes.get("/", async c => {
   return c.json({
     success: true,
     data: {
-      data: results,
+      data: results.map((project: Record<string, unknown>) =>
+        stripShareSecrets(project),
+      ),
       pagination: {
         page,
         limit,
@@ -101,7 +111,215 @@ projectsRoutes.get("/:id", async c => {
 
   return c.json({
     success: true,
-    data: project,
+    data: stripShareSecrets(project),
+  });
+});
+
+// Get share status for a project (owner/admin only, never returns a token)
+projectsRoutes.get("/:id/share", async c => {
+  const id = c.req.param("id");
+  const userId = c.var.userId;
+  const userRole = c.var.userRole;
+  const db = c.var.db;
+
+  const project = await db.query.projects.findFirst({
+    where: eq(projects.id, id),
+  });
+
+  if (!project) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "NOT_FOUND", message: "Project not found" },
+      },
+      404,
+    );
+  }
+
+  if (userRole !== "admin" && project.userId !== userId) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "FORBIDDEN", message: "Forbidden" },
+      },
+      403,
+    );
+  }
+
+  return c.json({
+    success: true,
+    data: {
+      enabled: Boolean(project.shareEnabled),
+      hasShareToken: Boolean(project.shareTokenHash),
+      shareTokenCreatedAt: project.shareTokenCreatedAt ?? null,
+    },
+  });
+});
+
+// Enable or disable the public read-only share link (opt-in, default off).
+// Enabling mints a new token and returns it exactly once; disabling
+// clears the stored hash so the previous link stops working immediately.
+projectsRoutes.post("/:id/share", async c => {
+  const id = c.req.param("id");
+  const userId = c.var.userId;
+  const userRole = c.var.userRole;
+  const db = c.var.db;
+
+  const body = await c.req.json<{ enabled?: unknown }>().catch(() => null);
+  if (!body || typeof body.enabled !== "boolean") {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "INVALID_REQUEST",
+          message: "enabled (boolean) is required",
+        },
+      },
+      400,
+    );
+  }
+
+  const existing = await db.query.projects.findFirst({
+    where: eq(projects.id, id),
+  });
+
+  if (!existing) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "NOT_FOUND", message: "Project not found" },
+      },
+      404,
+    );
+  }
+
+  if (userRole !== "admin" && existing.userId !== userId) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "FORBIDDEN", message: "Forbidden" },
+      },
+      403,
+    );
+  }
+
+  const now = new Date().toISOString();
+
+  if (!body.enabled) {
+    await db
+      .update(projects)
+      .set({
+        shareEnabled: false,
+        shareTokenHash: null,
+        shareTokenCreatedAt: null,
+        updatedAt: now,
+      })
+      .where(eq(projects.id, id))
+      .returning()
+      .get();
+
+    return c.json({
+      success: true,
+      data: { enabled: false, hasShareToken: false },
+    });
+  }
+
+  const shareToken = generateShareToken();
+  const shareTokenHash = await hashShareToken(shareToken);
+
+  await db
+    .update(projects)
+    .set({
+      shareEnabled: true,
+      shareTokenHash,
+      shareTokenCreatedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(projects.id, id))
+    .returning()
+    .get();
+
+  return c.json({
+    success: true,
+    data: {
+      enabled: true,
+      hasShareToken: true,
+      shareToken,
+      sharePath: `/share/${shareToken}`,
+      shareTokenCreatedAt: now,
+    },
+  });
+});
+
+// Rotate the share token: the previous link is invalidated immediately.
+projectsRoutes.post("/:id/share/rotate", async c => {
+  const id = c.req.param("id");
+  const userId = c.var.userId;
+  const userRole = c.var.userRole;
+  const db = c.var.db;
+
+  const existing = await db.query.projects.findFirst({
+    where: eq(projects.id, id),
+  });
+
+  if (!existing) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "NOT_FOUND", message: "Project not found" },
+      },
+      404,
+    );
+  }
+
+  if (userRole !== "admin" && existing.userId !== userId) {
+    return c.json(
+      {
+        success: false,
+        error: { code: "FORBIDDEN", message: "Forbidden" },
+      },
+      403,
+    );
+  }
+
+  if (!existing.shareEnabled) {
+    return c.json(
+      {
+        success: false,
+        error: {
+          code: "SHARE_NOT_ENABLED",
+          message: "Enable project sharing before rotating the link",
+        },
+      },
+      400,
+    );
+  }
+
+  const now = new Date().toISOString();
+  const shareToken = generateShareToken();
+  const shareTokenHash = await hashShareToken(shareToken);
+
+  await db
+    .update(projects)
+    .set({
+      shareEnabled: true,
+      shareTokenHash,
+      shareTokenCreatedAt: now,
+      updatedAt: now,
+    })
+    .where(eq(projects.id, id))
+    .returning()
+    .get();
+
+  return c.json({
+    success: true,
+    data: {
+      enabled: true,
+      hasShareToken: true,
+      shareToken,
+      sharePath: `/share/${shareToken}`,
+      shareTokenCreatedAt: now,
+    },
   });
 });
 
@@ -156,7 +374,7 @@ projectsRoutes.post("/", async c => {
     return c.json(
       {
         success: true,
-        data: newProject,
+        data: stripShareSecrets(newProject),
       },
       201,
     );
@@ -247,7 +465,7 @@ projectsRoutes.patch("/:id", async c => {
 
   return c.json({
     success: true,
-    data: updatedProject,
+    data: stripShareSecrets(updatedProject),
   });
 });
 

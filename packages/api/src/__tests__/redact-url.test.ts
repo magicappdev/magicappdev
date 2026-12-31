@@ -40,6 +40,16 @@ describe("sanitizeUrlForLogging", () => {
     ).toBe("/search?q=hi&page=1");
   });
 
+  it("redacts share tokens in the pathname", () => {
+    const sanitized = sanitizeUrlForLogging(
+      "https://api.example.com/public/share/super-secret-token-123?page=1",
+    );
+    expect(sanitized).toContain("/public/share/");
+    expect(sanitized).toContain(REDACTED);
+    expect(sanitized).not.toContain("super-secret-token-123");
+    expect(sanitized).toContain("page=1");
+  });
+
   it("drops the query string for unparseable URLs", () => {
     expect(sanitizeUrlForLogging("not a url?token=SECRET")).toBe("not a url");
   });

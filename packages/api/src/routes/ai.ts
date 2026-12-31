@@ -14,6 +14,10 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 
 import type { AppContext } from "../types.js";
+import {
+  normalizeByokProvider,
+  resolveByokBaseUrl,
+} from "../utils/byok-providers.js";
 import { decryptApiKey } from "../utils/encryption.js";
 import { getEncryptionSecret } from "../utils/secrets.js";
 
@@ -42,12 +46,13 @@ aiRoutes.post("/chat", async c => {
   const body = await c.req.json<AiChatRequest>();
   const {
     messages,
-    provider = "workers-ai",
+    provider: rawProvider = "workers-ai",
     model,
     stream = false,
     temperature = 0.7,
     maxTokens = 4096,
   } = body;
+  const provider = normalizeByokProvider(rawProvider) || "workers-ai";
 
   try {
     // If provider is not workers-ai or if requested provider has a user key configured, check BYOK
@@ -74,7 +79,7 @@ aiRoutes.post("/chat", async c => {
 
     // If we have a user BYOK key for OpenAI / Anthropic / Custom, proxy to that provider
     if (userKeyRecord && userKeyRecord.provider !== "workers-ai") {
-      const activeProvider = userKeyRecord.provider;
+      const activeProvider = normalizeByokProvider(userKeyRecord.provider);
       const encryptionSecret = getEncryptionSecret(c.env);
       let apiKey = userKeyRecord.apiKey;
       try {
@@ -84,19 +89,10 @@ aiRoutes.post("/chat", async c => {
         apiKey = userKeyRecord.apiKey;
       }
 
-      const baseUrl =
-        userKeyRecord.baseUrl ||
-        (activeProvider === "openai"
-          ? "https://api.openai.com/v1"
-          : activeProvider === "anthropic"
-            ? "https://api.anthropic.com/v1"
-            : activeProvider === "deepseek"
-              ? "https://api.deepseek.com/v1"
-              : activeProvider === "groq"
-                ? "https://api.groq.com/openai/v1"
-                : activeProvider === "opencode"
-                  ? "https://zen.opencode.ai/v1"
-                  : "https://api.openai.com/v1");
+      // OpenRouter and Gemini both expose OpenAI-compatible chat endpoints
+      // (Gemini: generativelanguage.googleapis.com/v1beta/openai), so they
+      // share the generic branch below with their registry base URLs.
+      const baseUrl = resolveByokBaseUrl(activeProvider, userKeyRecord.baseUrl);
       const targetModel =
         model || userKeyRecord.modelName || getByokDefaultModel(activeProvider);
 
@@ -156,12 +152,15 @@ aiRoutes.post("/chat", async c => {
           },
         });
       } else {
-        // OpenAI compatible (openai, deepseek, groq, custom)
+        // OpenAI compatible (openai, deepseek, groq, openrouter, gemini, custom)
         const openaiRes = await fetch(`${baseUrl}/chat/completions`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
+            ...(activeProvider === "openrouter"
+              ? { "X-Title": "MagicAppDev" }
+              : {}),
           },
           body: JSON.stringify({
             model: targetModel,
