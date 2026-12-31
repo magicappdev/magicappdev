@@ -9,12 +9,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   Clipboard,
-  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../context/ThemeContext";
-import { api, API_BASE_URL, secureStorage } from "../../lib/api";
+import { api } from "../../lib/api";
 import {
   DEFAULT_WORKERS_AI_CHAT_MODEL,
   MODEL_CATALOG,
@@ -89,9 +87,7 @@ export default function ChatScreen() {
   const [respondingIds, setRespondingIds] = useState<Set<string>>(new Set());
   const respondingRef = useRef<Set<string>>(new Set());
   const [generatedProject, setGeneratedProject] = useState<GeneratedProject | null>(null);
-  const [isGenerating, setIsGenerating] = useState(false);
   const [isSavingProject, setIsSavingProject] = useState(false);
-  const isSavingProjectRef = useRef(false);
   const lastSavedProjectIdRef = useRef<string | null>(null);
   const pendingFilesRef = useRef<GeneratedFile[]>([]);
 
@@ -191,7 +187,6 @@ export default function ChatScreen() {
       });
       setLoading(false);
     } else if (type === "generation_start") {
-      setIsGenerating(true);
       pendingFilesRef.current = [];
       setGeneratedProject(null);
     } else if (type === "generation_file") {
@@ -209,7 +204,6 @@ export default function ChatScreen() {
         dependencies: (data.dependencies as Record<string, string>) || {},
         devDependencies: (data.devDependencies as Record<string, string>) || {},
       });
-      setIsGenerating(false);
       setMessages(prev => [
         ...prev,
         {
@@ -219,7 +213,6 @@ export default function ChatScreen() {
         },
       ]);
     } else if (type === "generation_error") {
-      setIsGenerating(false);
       setMessages(prev => [
         ...prev,
         {
@@ -432,8 +425,9 @@ export default function ChatScreen() {
         actionLabel: "Open Project",
         onAction: () => {
           router.push({
-            pathname: `/project/${project.id}` as any,
+            pathname: "/project/[id]",
             params: {
+              id: project.id,
               initialFiles: JSON.stringify(
                 generatedProject.files.map(f => ({ path: f.path, content: f.content })),
               ),
@@ -471,33 +465,7 @@ export default function ChatScreen() {
     } finally {
       setIsSavingProject(false);
     }
-  }, [generatedProject, isSavingProject, router, api]);
-
-  const handleDownloadZip = useCallback(async () => {
-    if (!generatedProject) return;
-    try {
-      const token = await secureStorage.getItem("magicappdev_access_token");
-      const zipUrl = `${API_BASE_URL}/projects/${generatedProject.projectName}/export/zip`;
-      const downloadPath = `${FileSystem.documentDirectory ?? ""}${generatedProject.projectName.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
-      // Send the token as a header — the API no longer accepts ?token=.
-      const downloadResult = await FileSystem.downloadAsync(zipUrl, downloadPath, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (downloadResult.uri) {
-        const canShare = await Sharing.isAvailableAsync();
-        if (canShare) {
-          await Sharing.shareAsync(downloadResult.uri, {
-            mimeType: "application/zip",
-            dialogTitle: `Share ${generatedProject.projectName}`,
-          });
-        } else {
-          showToast("ZIP downloaded. Sharing is not available on this device.", { kind: "info" });
-        }
-      }
-    } catch {
-      showToast("Could not download the project ZIP. Try saving to workspace instead.", { kind: "error" });
-    }
-  }, [generatedProject]);
+  }, [generatedProject, isSavingProject, router]);
 
   const currentModelObj = models.find(m => m.id === selectedModel);
   const isInitialChat = messages.length <= 1;

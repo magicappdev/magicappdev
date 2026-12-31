@@ -23,7 +23,7 @@ export default function LoginScreen() {
     });
     secureStorage.getItem("magicappdev_onboarding_complete").then((done: string | null) => {
       if (done !== "true" && !cancelled) {
-        router.replace("/onboarding" as any);
+        router.replace("/onboarding");
       }
     });
     return () => {

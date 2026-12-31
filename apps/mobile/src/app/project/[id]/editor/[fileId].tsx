@@ -32,7 +32,10 @@ interface ProjectFile {
 export default function FileEditorScreen() {
   useTheme();
   const router = useRouter();
-  const { projectId, fileId } = useLocalSearchParams<{ projectId?: string; fileId?: string }>();
+  const { id: projectId, fileId } = useLocalSearchParams<{
+    id?: string;
+    fileId?: string;
+  }>();
   const [file, setFile] = useState<ProjectFile | null>(null);
   const [content, setContent] = useState("");
   const [isLoading, setIsLoading] = useState(true);

@@ -17,11 +17,15 @@ import {
   type OnboardingAnalytics,
 } from "../lib/onboarding-analytics";
 import { Ionicons } from "@expo/vector-icons";
-import type { ComponentProps } from "react";
 
 const { width } = Dimensions.get("window");
 
-const slides = [
+const slides: Array<{
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  title: string;
+  description: string;
+}> = [
   {
     icon: "rocket-outline",
     color: "#3B82F6",
@@ -91,8 +95,6 @@ export default function OnboardingScreen() {
     router.replace("/projects");
   };
 
-  const slide = slides[currentIndex];
-
   return (
     <View style={styles.container}>
       <ScrollView
@@ -109,7 +111,7 @@ export default function OnboardingScreen() {
         {slides.map((item, index) => (
           <View key={`slide-${index}`} style={[styles.slide, { width }]}>
             <View style={[styles.iconCircle, { backgroundColor: `${item.color}20` }]}>
-              <Ionicons name={item.icon as any} size={48} color={item.color} />
+              <Ionicons name={item.icon} size={48} color={item.color} />
             </View>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.description}>{item.description}</Text>
