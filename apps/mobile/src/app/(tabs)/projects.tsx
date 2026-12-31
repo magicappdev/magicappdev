@@ -15,7 +15,6 @@ import { useRouter } from "expo-router";
 import { api, secureStorage } from "../../lib/api";
 import type { Project } from "@magicappdev/shared";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme } from "../../context/ThemeContext";
 import { getTemplateById } from "../../lib/templates";
 
 export default function ProjectsScreen() {
@@ -66,8 +65,7 @@ export default function ProjectsScreen() {
   }, [debouncedSearch, fetchProjects]);
 
   const handleOpenCreateModal = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    router.push("/new-project" as any);
+    router.push("/new-project");
   };
 
   const handleOpenEditModal = (proj: Project) => {
@@ -104,7 +102,7 @@ export default function ProjectsScreen() {
       await fetchProjects();
     } catch (err: unknown) {
       const errObj = err as Error;
-      throw new Error(errObj?.message || "Failed to save project");
+      throw new Error(errObj?.message || "Failed to save project", { cause: err });
     } finally {
       setSubmitting(false);
     }
@@ -187,8 +185,12 @@ export default function ProjectsScreen() {
           return (
             <TouchableOpacity
               style={styles.card}
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onPress={() => router.push(`/project/${item.id}` as any)}
+              onPress={() =>
+                router.push({
+                  pathname: "/project/[id]",
+                  params: { id: item.id },
+                })
+              }
               activeOpacity={0.7}
             >
               <View style={{ flex: 1 }}>

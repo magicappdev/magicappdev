@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   Modal,
   TextInput,
 } from "react-native";
@@ -14,7 +13,6 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import * as FileSystem from "expo-file-system/legacy";
-import { useTheme } from "../../context/ThemeContext";
 import { api, secureStorage, API_BASE_URL } from "../../lib/api";
 import { getTemplateById } from "../../lib/templates";
 import { SyntaxHighlightedText } from "../../components/SyntaxHighlightedText";
@@ -52,9 +50,6 @@ export default function ProjectDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showPushModal, setShowPushModal] = useState(false);
-  const [pushRepoName, setPushRepoName] = useState("");
-  const [pushIsPrivate, setPushIsPrivate] = useState(false);
-  const [pushing, setPushing] = useState(false);
   const [previewError, setPreviewError] = useState<{ filePath: string; errorMessage: string; errorType: string; fileId?: string } | null>(null);
   const [fileViewerWordWrap, setFileViewerWordWrap] = useState(true);
   const [isCachedOffline, setIsCachedOffline] = useState(false);
@@ -303,10 +298,14 @@ export default function ProjectDetailScreen() {
   });
 
   useEffect(() => {
-    if (previewError?.fileId && id) {
+    const fileId = previewError?.fileId;
+    if (fileId && id) {
       const timer = setTimeout(() => {
         setPreviewError(null);
-        router.push({ pathname: `/project/${id}/editor/${previewError.fileId}` as any });
+        router.push({
+          pathname: "/project/[id]/editor/[fileId]",
+          params: { id, fileId },
+        });
       }, 1500);
       return () => clearTimeout(timer);
     }
@@ -329,7 +328,7 @@ export default function ProjectDetailScreen() {
 
       // Navigate to chat with the session id
       router.push({
-        pathname: "/chat" as any,
+        pathname: "/chat",
         params: { sessionId: session.id, projectId: id },
       });
     } catch (err: unknown) {
@@ -347,7 +346,7 @@ export default function ProjectDetailScreen() {
     try {
       const token = await secureStorage.getItem("magicappdev_access_token");
       const zipUrl = `${API_BASE_URL}/projects/${id}/export/zip`;
-      const downloadPath = `${(FileSystem as any).cacheDirectory ?? ""}${project.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
+      const downloadPath = `${FileSystem.cacheDirectory ?? ""}${project.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
       const response = await fetch(zipUrl, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -382,7 +381,7 @@ export default function ProjectDetailScreen() {
     try {
       const token = await secureStorage.getItem("magicappdev_access_token");
       const zipUrl = `${API_BASE_URL}/projects/${id}/export/zip`;
-      const downloadPath = `${(FileSystem as any).cacheDirectory ?? ""}${project.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
+      const downloadPath = `${FileSystem.cacheDirectory ?? ""}${project.name.replace(/[^a-zA-Z0-9_-]/g, "_")}.zip`;
       const response = await fetch(zipUrl, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -497,24 +496,21 @@ export default function ProjectDetailScreen() {
     }
   }, [files, cacheProjectFilesOffline]);
 
-  const handlePushToGitHub = async () => {
-    if (!id || !project || !pushRepoName.trim()) return;
-    setPushing(true);
+  const handlePushToGitHub = async (repoName: string, isPrivate: boolean) => {
+    if (!id || !project || !repoName.trim()) return;
     try {
       const token = await secureStorage.getItem("magicappdev_access_token");
       if (token) api.setToken(token);
 
       const res = await api.pushProjectToGitHub({
         projectId: id,
-        repoName: pushRepoName.trim(),
-        isPrivate: pushIsPrivate,
+        repoName: repoName.trim(),
+        isPrivate,
       });
       setShowPushModal(false);
       showToast(`Repository created: ${res.repoUrl}`, { kind: "success" });
     } catch {
       showToast("Failed to push to GitHub", { kind: "error" });
-    } finally {
-      setPushing(false);
     }
   };
 
@@ -573,8 +569,13 @@ export default function ProjectDetailScreen() {
                   <TouchableOpacity
                     style={styles.modalPush}
                     onPress={() => {
+                      const fileId = previewError.fileId;
                       setPreviewError(null);
-                      router.push({ pathname: `/project/${id}/editor/${previewError.fileId}` as any });
+                      if (!fileId) return;
+                      router.push({
+                        pathname: "/project/[id]/editor/[fileId]",
+                        params: { id, fileId },
+                      });
                     }}
                   >
                     <Text style={styles.modalPushText}>Go to file</Text>
@@ -584,7 +585,7 @@ export default function ProjectDetailScreen() {
                   style={[styles.modalPush, !previewError?.fileId && styles.modalPushDisabled]}
                   onPress={() => {
                     setPreviewError(null);
-                    router.push({ pathname: "/chat" as any, params: { projectId: id } });
+                    router.push({ pathname: "/chat", params: { projectId: id } });
                   }}
                 >
                   <Text style={styles.modalPushText}>Open AI Chat</Text>
@@ -687,7 +688,12 @@ export default function ProjectDetailScreen() {
                 <TouchableOpacity
                   key={file.id}
                   style={styles.fileRow}
-                  onPress={() => router.push({ pathname: `/project/${id}/editor/${file.id}` as any })}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/project/[id]/editor/[fileId]",
+                      params: { id, fileId: file.id },
+                    })
+                  }
                 >
                   <Ionicons name="document-outline" size={16} color="#3B82F6" />
                   <Text style={styles.fileRowText} numberOfLines={1}>
@@ -747,8 +753,7 @@ export default function ProjectDetailScreen() {
               <TouchableOpacity
                 key={session.id}
                 style={styles.chatRow}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                onPress={() => router.push({ pathname: "/chat" as any, params: { sessionId: session.id } })}
+                onPress={() => router.push({ pathname: "/chat", params: { sessionId: session.id } })}
               >
                 <Ionicons name="chatbubble-outline" size={16} color="#3B82F6" />
                 <Text style={styles.chatRowText} numberOfLines={1}>

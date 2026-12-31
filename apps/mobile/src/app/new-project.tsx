@@ -96,8 +96,10 @@ export default function NewProjectScreen() {
         }),
       });
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      router.replace(`/project/${result.id}` as any);
+      router.replace({
+        pathname: "/project/[id]",
+        params: { id: result.id },
+      });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Failed to create project";
       Alert.alert("Error", message);
