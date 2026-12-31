@@ -145,6 +145,17 @@ passed (assets 200, chat SSE streaming). The generated config carries no
 account. `wrangler.jsonc` remains the rollback path (`bunx wrangler deploy
 -c wrangler.jsonc` in `packages/llmchat`) until the pilot merges.
 
+Web pilot #2 (2026-12-31, branch `cursor/cf-web-pilot`): `cf migrate`
+misdetected the Vite SPA as Hono and generated a wrong
+`entrypoint: "./src/index.tsx"`; removing the entrypoint (assets-only,
+matching `wrangler.toml`: `dist` + SPA fallback) and the literal
+`accountId` gave a `cloudflare.config.ts` equivalent to Wrangler, with
+`cloudflare()` added to `vite.config.ts`. `cf deploy --dry-run` matched
+Wrangler (18 files, no bindings); a real `cf deploy` (tag `cf-web-pilot`)
+replaced prod and smoke passed, including canonical API/agent URLs in the
+served bundle. Rollback remains `bunx wrangler deploy -c wrangler.toml` in
+`apps/web` (`dist/` output shape is unchanged by the plugin build).
+
 ## 5. Verification
 
 Run the same gates CI runs, from the repo root:
