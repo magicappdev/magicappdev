@@ -156,6 +156,23 @@ replaced prod and smoke passed, including canonical API/agent URLs in the
 served bundle. Rollback remains `bunx wrangler deploy -c wrangler.toml` in
 `apps/web` (`dist/` output shape is unchanged by the plugin build).
 
+API pilot #3 (2026-12-31, branch `cursor/cf-api-pilot`): `cf migrate`
+warned that Hono 5.0.7 is not officially supported and installed
+`@cloudflare/vite-plugin`. The plugin and generated `vite.config.mts`
+were removed because the API is not a Vite app (`tsc` build; Wrangler
+bundles `src/index.ts`). `cf build` delegated to Wrangler, which is why
+the unsupported-Hono warning was treated as a verification gate rather
+than a blocker. `cloudflare.config.ts` keeps the worker name, entrypoint,
+`nodejs_compat`, observability, D1 by name, AI, and the non-secret
+`[vars]`; `accountId` is omitted. KV bindings require the existing
+namespace id to target `RATE_LIMIT_KV` (name is not supported; omitting
+the id would auto-provision a new namespace on `cf deploy`). Dry-run
+matched Wrangler (same upload size, bindings, and vars). A real
+`cf deploy` (tag `cf-api-pilot`) replaced prod; smoke passed, including
+unauthenticated `/ai/models` returning 401 (JWT secret intact on the new
+version). Rollback remains `bunx wrangler rollback` or
+`bunx wrangler deploy -c wrangler.toml` in `packages/api`.
+
 ## 5. Verification
 
 Run the same gates CI runs, from the repo root:
