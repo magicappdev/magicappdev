@@ -13,12 +13,14 @@
     "lint:fix": "bun lint --fix",
     "start": "bunx wrangler dev -c wrangler.jsonc --persist-to ../../.wrangler/state",
     "test": "vitest run --passWithNoTests",
-    "typecheck": "bun check -b"
+    "typecheck": "bun check -b",
+    "build": "cf build"
   },
   "devDependencies": {
     "@magicappdev/database": "workspace:*",
     "@magicappdev/shared": "workspace:*",
     "@types/node": "^26.4.1",
+    "cf": "^1.4.0",
     "typescript": "7.1.2",
     "vitest": "^5.0.0",
     "wrangler": "^4.177.0"
