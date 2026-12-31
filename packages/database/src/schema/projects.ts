@@ -2,7 +2,7 @@
  * Projects table schema
  */
 
-import { sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 import { users } from "./users.js";
 
@@ -37,6 +37,11 @@ export const projects = sqliteTable("projects", {
   config: text("config", { mode: "json" }).$type<ProjectConfig>(),
   githubUrl: text("github_url"),
   deploymentUrl: text("deployment_url"),
+  shareEnabled: integer("share_enabled", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  shareTokenHash: text("share_token_hash"),
+  shareTokenCreatedAt: text("share_token_created_at"),
   createdAt: text("created_at")
     .notNull()
     .$defaultFn(() => new Date().toISOString()),

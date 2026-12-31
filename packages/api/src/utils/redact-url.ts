@@ -33,6 +33,19 @@ export const REDACTED = "[REDACTED]";
  * `[REDACTED]`. Unparseable URLs lose their query string entirely instead
  * of being logged verbatim.
  */
+/** Pathname prefix whose next segment is a share-token credential. */
+const SHARE_PATH_PREFIX = "/public/share/";
+
+function redactPathname(pathname: string): string {
+  if (pathname.startsWith(SHARE_PATH_PREFIX)) {
+    const token = pathname.slice(SHARE_PATH_PREFIX.length);
+    if (token) {
+      return `${SHARE_PATH_PREFIX}${REDACTED}`;
+    }
+  }
+  return pathname;
+}
+
 export function sanitizeUrlForLogging(url: string): string {
   try {
     const parsed = new URL(url);
@@ -45,8 +58,8 @@ export function sanitizeUrlForLogging(url: string): string {
       encodeURIComponent(REDACTED),
       REDACTED,
     );
-    return `${parsed.pathname}${search}`;
+    return `${redactPathname(parsed.pathname)}${search}`;
   } catch {
-    return url.split("?")[0];
+    return redactPathname(url.split("?")[0]);
   }
 }

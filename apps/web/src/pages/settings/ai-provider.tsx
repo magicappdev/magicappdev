@@ -1,5 +1,6 @@
 import {
   BYOK_DEFAULT_MODELS,
+  getByokBaseUrl,
   getByokDefaultModel,
 } from "@magicappdev/shared/constants";
 import {
@@ -75,23 +76,23 @@ export default function AiProviderSettingsPage() {
   const handleProviderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setProvider(val);
-    if (val === "openai") {
-      setBaseUrl("https://api.openai.com/v1");
-      setModelName(getByokDefaultModel(val));
-    } else if (val === "anthropic") {
-      setBaseUrl("https://api.anthropic.com/v1");
-      setModelName(getByokDefaultModel(val));
-    } else if (val === "deepseek") {
-      setBaseUrl("https://api.deepseek.com/v1");
-      setModelName(getByokDefaultModel(val));
-    } else if (val === "groq") {
-      setBaseUrl("https://api.groq.com/openai/v1");
-      setModelName(getByokDefaultModel(val));
-    } else if (val === "custom") {
+    if (val === "custom") {
       setBaseUrl("");
       setModelName("");
+      return;
     }
+    setBaseUrl(getByokBaseUrl(val) ?? "");
+    setModelName(getByokDefaultModel(val));
   };
+
+  const apiKeyPlaceholder =
+    provider === "openrouter"
+      ? "sk-or-..."
+      : provider === "gemini"
+        ? "AIza..."
+        : provider === "anthropic"
+          ? "sk-ant-..."
+          : "sk-...";
 
   const handleTestConnection = async () => {
     if (!apiKey) {
@@ -169,7 +170,8 @@ export default function AiProviderSettingsPage() {
         <Typography variant="headline">AI Provider Settings (BYOK)</Typography>
         <Typography variant="body" className="text-sm text-foreground/60">
           Bring Your Own Key (BYOK) to use custom models from OpenAI, Anthropic,
-          DeepSeek, Groq, or any OpenAI-compatible API endpoint.
+          DeepSeek, Groq, OpenRouter, Gemini, or any OpenAI-compatible API
+          endpoint. Keys are encrypted at rest and never shown again.
         </Typography>
       </div>
 
@@ -215,6 +217,8 @@ export default function AiProviderSettingsPage() {
                 <option value="anthropic">Anthropic (Claude)</option>
                 <option value="deepseek">DeepSeek</option>
                 <option value="groq">Groq</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="gemini">Gemini (Google AI)</option>
                 <option value="custom">Custom OpenAI-Compatible</option>
               </select>
             </div>
@@ -236,7 +240,7 @@ export default function AiProviderSettingsPage() {
             <label className="text-sm font-medium">API Key</label>
             <Input
               type="password"
-              placeholder="sk-..."
+              placeholder={apiKeyPlaceholder}
               value={apiKey}
               onChange={e => setApiKey(e.target.value)}
               disabled={isSubmitting}
@@ -249,7 +253,9 @@ export default function AiProviderSettingsPage() {
               Base URL (API Endpoint)
             </label>
             <Input
-              placeholder="https://api.openai.com/v1"
+              placeholder={
+                getByokBaseUrl(provider) ?? "https://api.example.com/v1"
+              }
               value={baseUrl}
               onChange={e => setBaseUrl(e.target.value)}
               disabled={isSubmitting}

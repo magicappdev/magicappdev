@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   BYOK_DEFAULT_MODELS,
+  BYOK_PROVIDER_BASE_URLS,
   DEFAULT_WORKERS_AI_CHAT_MODEL,
   EMBEDDING_MODEL,
   extractWorkersAiText,
+  getByokBaseUrl,
   getByokDefaultModel,
   MODEL_CATALOG,
   resolveWorkersAiModel,
+  SUPPORTED_BYOK_PROVIDERS,
   WORKERS_AI_MODELS,
   WORKERS_AI_ROUTES,
 } from "../constants/models";
@@ -32,9 +35,29 @@ describe("model registry", () => {
       anthropic: "claude-sonnet-5-6",
       deepseek: "deepseek-flash",
       groq: "openai/gpt-oss-120b",
+      openrouter: "openai/gpt-4o-mini",
+      gemini: "gemini-2.5-flash",
     });
     expect(getByokDefaultModel("anthropic")).toBe("claude-sonnet-5-6");
     expect(getByokDefaultModel("groq")).toBe("openai/gpt-oss-120b");
+    expect(getByokDefaultModel("openrouter")).toBe("openai/gpt-4o-mini");
+    expect(getByokDefaultModel("Gemini")).toBe("gemini-2.5-flash");
+  });
+
+  it("exposes OpenRouter and Gemini base URLs and catalog entries", () => {
+    expect(SUPPORTED_BYOK_PROVIDERS).toContain("openrouter");
+    expect(SUPPORTED_BYOK_PROVIDERS).toContain("gemini");
+    expect(BYOK_PROVIDER_BASE_URLS.openrouter).toBe(
+      "https://openrouter.ai/api/v1",
+    );
+    expect(BYOK_PROVIDER_BASE_URLS.gemini).toBe(
+      "https://generativelanguage.googleapis.com/v1beta/openai",
+    );
+    expect(getByokBaseUrl("OpenRouter")).toBe("https://openrouter.ai/api/v1");
+    expect(MODEL_CATALOG.some(entry => entry.provider === "openrouter")).toBe(
+      true,
+    );
+    expect(MODEL_CATALOG.some(entry => entry.provider === "gemini")).toBe(true);
   });
 
   it("uses a current embedding model id", () => {

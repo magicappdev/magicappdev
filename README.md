@@ -40,7 +40,7 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 - **Web Interface**: Interactive AI chat for app creation, hot reload preview, and prompt suggestions.
 - **Mobile App**: Expo SDK 58 app with interactive AI chat, deep link authentication, and shared model picker data from `GET /ai/models`.
 - **API & Database**: High-performance backend on Cloudflare Workers/D1 with integrated AI model routing, provider support, and secure Bring Your Own Key (BYOK) storage using application-layer AES-GCM encryption.
-- **AI Integration**: Real-time streaming AI chat using Cloudflare Workers AI and BYOK custom providers (OpenAI, Anthropic, DeepSeek, Groq, Custom).
+- **AI Integration**: Real-time streaming AI chat using Cloudflare Workers AI and BYOK custom providers (OpenAI, Anthropic, DeepSeek, Groq, OpenRouter, Gemini, Custom).
 - **Extensibility**: Highly customizable with plugins and good debugging utilities.
 
 ## Installation & Setup

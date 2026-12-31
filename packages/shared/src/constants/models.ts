@@ -37,9 +37,40 @@ export const BYOK_DEFAULT_MODELS = {
   anthropic: "claude-sonnet-5-6",
   deepseek: "deepseek-flash",
   groq: "openai/gpt-oss-120b",
+  openrouter: "openai/gpt-4o-mini",
+  gemini: "gemini-2.5-flash",
 } as const;
 
 export type ByokProvider = keyof typeof BYOK_DEFAULT_MODELS;
+
+/**
+ * Providers accepted on the BYOK key endpoints. `opencode` and `custom`
+ * stay accepted for backwards compatibility even though they have no
+ * registry default model of their own.
+ */
+export const SUPPORTED_BYOK_PROVIDERS = [
+  "openai",
+  "anthropic",
+  "deepseek",
+  "groq",
+  "openrouter",
+  "gemini",
+  "opencode",
+  "custom",
+] as const;
+
+export type SupportedByokProvider = (typeof SUPPORTED_BYOK_PROVIDERS)[number];
+
+/** Default OpenAI-compatible (or native) base URLs per BYOK provider. */
+export const BYOK_PROVIDER_BASE_URLS = {
+  openai: "https://api.openai.com/v1",
+  anthropic: "https://api.anthropic.com/v1",
+  deepseek: "https://api.deepseek.com/v1",
+  groq: "https://api.groq.com/openai/v1",
+  openrouter: "https://openrouter.ai/api/v1",
+  gemini: "https://generativelanguage.googleapis.com/v1beta/openai",
+  opencode: "https://zen.opencode.ai/v1",
+} as const satisfies Partial<Record<SupportedByokProvider, string>>;
 
 /** Text embedding model used by POST /ai/embeddings. */
 export const EMBEDDING_MODEL = "@cf/baai/bge-large-en-v1.5";
@@ -126,6 +157,18 @@ export const MODEL_CATALOG: ModelCatalogEntry[] = [
     provider: "groq",
     description: "Groq production GPT-OSS 120B model",
   },
+  {
+    id: BYOK_DEFAULT_MODELS.openrouter,
+    name: "GPT-4o Mini via OpenRouter (BYOK)",
+    provider: "openrouter",
+    description: "OpenRouter aggregator model (vendor/model id)",
+  },
+  {
+    id: BYOK_DEFAULT_MODELS.gemini,
+    name: "Gemini 2.5 Flash (BYOK)",
+    provider: "gemini",
+    description: "Google Gemini via the OpenAI-compatible endpoint",
+  },
 ];
 
 /** Legacy web/agent picker values mapped onto registry routes. */
@@ -147,13 +190,17 @@ export function isWorkersAiRoute(value: string): value is WorkersAiRoute {
 }
 
 export function getByokDefaultModel(provider: string): string {
-  switch (provider) {
+  switch (provider.toLowerCase()) {
     case "anthropic":
       return BYOK_DEFAULT_MODELS.anthropic;
     case "deepseek":
       return BYOK_DEFAULT_MODELS.deepseek;
     case "groq":
       return BYOK_DEFAULT_MODELS.groq;
+    case "openrouter":
+      return BYOK_DEFAULT_MODELS.openrouter;
+    case "gemini":
+      return BYOK_DEFAULT_MODELS.gemini;
     case "openai":
     case "custom":
     case "opencode":
@@ -161,6 +208,12 @@ export function getByokDefaultModel(provider: string): string {
     default:
       return BYOK_DEFAULT_MODELS.openai;
   }
+}
+
+export function getByokBaseUrl(provider: string): string | undefined {
+  const urls: Partial<Record<SupportedByokProvider, string>> =
+    BYOK_PROVIDER_BASE_URLS;
+  return urls[provider.toLowerCase() as SupportedByokProvider];
 }
 
 export function resolveWorkersAiModel(

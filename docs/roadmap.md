@@ -74,8 +74,10 @@ that tracker are preserved below.
 
 - [x] Visual builder polish on LivePreview plus agent tool-approval UX (`packages/agent/src/tools.ts`).
 - [ ] CLI `generate` end-to-end against the templates registry (old B2) plus `templates sync`.
-- [ ] Global search across projects and templates; project sharing links.
-- [ ] BYOK expansion: OpenRouter / Gemini providers; embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.
+- [ ] Global search across projects and templates.
+- [x] Project sharing links: opt-in read-only public snapshots (`/share/:token`, hash-only tokens) without leaking secrets.
+- [ ] Embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.
+- [x] BYOK expansion: OpenRouter and Gemini providers (registry defaults, encrypted storage, dispatch) in API and web settings.
 - [ ] Mobile: Expo push notifications, offline project cache, Android deep-link reliability.
 - [x] Production `AI_KEY_ENCRYPTION_SECRET` set on 2026-12-31 after a read-only D1 count showed zero `user_ai_keys` rows (safe vs the JWT fallback). `TURNSTILE_SECRET_KEY` left unset.
 - [ ] Set production `AI_GATEWAY_ID` if Workers AI gateway routing is wanted (optional; unset = call Workers AI directly).
