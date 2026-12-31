@@ -523,6 +523,8 @@ Always run from the repo root with Bun:
 - Production web chat must target `magicappdev-agent`, not `magicappdev-agent-minimal`.
 - Wrangler config files under `packages/*` and `apps/*` are gitignored.
 - After `packages/agent` is deployed with cf Durable Object `exports`, do not roll back with `wrangler.toml` (`migrations` and `exports` are mutually exclusive). Use `bunx wrangler rollback` to the previous version.
+- `@magicappdev/llmchat` needs `"type": "module"` in `package.json`; without it, `cf build` emits `MODULE_TYPELESS_PACKAGE_JSON` when Node loads `cloudflare.config.ts`.
+- Root `.gitattributes` pins `eol=lf`. On Windows, `core.autocrlf=true` without that file produces phantom `modified` files with empty `git diff`.
 
 ## Current work
 
