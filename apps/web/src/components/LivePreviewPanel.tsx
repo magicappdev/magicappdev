@@ -5,12 +5,22 @@ interface LivePreviewPanelProps {
   projectName?: string;
 }
 
+type PanelDevice = "desktop" | "tablet" | "mobile";
+
+/** Wrapper widths only — switching never touches the iframe `srcDoc`. */
+const PANEL_DEVICE_WIDTHS: Record<PanelDevice, string> = {
+  desktop: "100%",
+  tablet: "768px",
+  mobile: "375px",
+};
+
 export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
   initialCode = "<div class='p-6 text-center font-sans'><h1 class='text-2xl font-bold text-indigo-600'>Live App Preview</h1><p class='text-gray-500 mt-2'>Your generated code will render here in real-time.</p></div>",
   projectName = "Preview",
 }) => {
   const [code, setCode] = useState(initialCode);
   const [activeTab, setActiveTab] = useState<"preview" | "code">("preview");
+  const [device, setDevice] = useState<PanelDevice>("desktop");
 
   const previewHtml = `
     <!DOCTYPE html>
@@ -33,6 +43,31 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
           <span className="w-3 h-3 rounded-full bg-amber-500 inline-block"></span>
           <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
           <span className="ml-2 font-medium">{projectName}</span>
+        </div>
+        <div
+          className="flex space-x-1 bg-slate-900 p-1 rounded-md border border-slate-800"
+          role="group"
+          aria-label="Preview viewport"
+        >
+          {(Object.keys(PANEL_DEVICE_WIDTHS) as PanelDevice[]).map(d => (
+            <button
+              key={d}
+              onClick={() => setDevice(d)}
+              aria-label={`${d} viewport`}
+              aria-pressed={device === d}
+              className={`px-2 py-1 rounded text-xs font-medium transition ${
+                device === d
+                  ? "bg-indigo-600 text-white"
+                  : "text-slate-400 hover:text-white"
+              }`}
+            >
+              {d === "desktop"
+                ? "Desktop"
+                : d === "tablet"
+                  ? "Tablet"
+                  : "Mobile"}
+            </button>
+          ))}
         </div>
         <div className="flex space-x-1 bg-slate-900 p-1 rounded-md border border-slate-800">
           <button
@@ -60,12 +95,23 @@ export const LivePreviewPanel: React.FC<LivePreviewPanelProps> = ({
 
       <div className="flex-1 bg-white relative">
         {activeTab === "preview" ? (
-          <iframe
-            title="Live Preview"
-            srcDoc={previewHtml}
-            className="w-full h-full border-0"
-            sandbox="allow-scripts"
-          />
+          <div className="flex h-full justify-center overflow-auto">
+            <div
+              className="h-full shrink-0"
+              style={{
+                width: PANEL_DEVICE_WIDTHS[device],
+                maxWidth: "100%",
+              }}
+              data-device={device}
+            >
+              <iframe
+                title="Live Preview"
+                srcDoc={previewHtml}
+                className="w-full h-full border-0"
+                sandbox="allow-scripts"
+              />
+            </div>
+          </div>
         ) : (
           <textarea
             value={code}

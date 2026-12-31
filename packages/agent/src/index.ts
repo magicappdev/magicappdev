@@ -24,6 +24,7 @@ import {
   parseToolCalls,
   type PendingApproval,
   requiresApproval,
+  resolveApprovalDecision,
   type ToolCall,
   type ToolDefinition,
 } from "./tools";
@@ -779,15 +780,24 @@ export class MagicAgent extends Agent<Env, AgentState> {
     }
 
     const approval = this.state.pendingApprovals[approvalIndex];
-    const updatedApproval: PendingApproval = {
-      ...approval,
-      status: approved ? "approved" : "rejected",
-      approvedBy: userId,
-      approvedAt: Date.now(),
-    };
+    // Rejected and already-decided approvals must never execute. Duplicate
+    // or late approve messages for a decided approval are ignored here.
+    const decision = resolveApprovalDecision(approval, approved, userId);
+    if (decision.alreadyDecided) {
+      connection.send(
+        JSON.stringify({
+          type: "approval_result",
+          approvalId,
+          approved: approval.status === "approved",
+          tool: approval.tool,
+          alreadyDecided: true,
+        }),
+      );
+      return;
+    }
 
     const updatedApprovals = [...this.state.pendingApprovals];
-    updatedApprovals[approvalIndex] = updatedApproval;
+    updatedApprovals[approvalIndex] = decision.approval;
     this.setState({ ...this.state, pendingApprovals: updatedApprovals });
 
     connection.send(
@@ -799,7 +809,7 @@ export class MagicAgent extends Agent<Env, AgentState> {
       }),
     );
 
-    if (approved) {
+    if (decision.shouldExecute) {
       // Execute the approved tool
       await this.executeTool(connection, approval);
     }
