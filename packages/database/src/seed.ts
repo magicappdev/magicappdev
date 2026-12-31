@@ -5,6 +5,8 @@
  * The CLI entry point in `seed.ts` imports these functions.
  */
 
+import { BYOK_DEFAULT_MODELS } from "@magicappdev/shared/constants";
+
 const SEED_USER_ID = "user-1";
 const SEED_USER_2_ID = "user-2";
 const SEED_PROJECT_ID = "project-1";
@@ -94,8 +96,8 @@ VALUES
 
   parts.push(`INSERT INTO user_ai_keys (id, user_id, provider, api_key, base_url, model_name, is_default, created_at, updated_at)
 VALUES
-  ('uak-1', '${SEED_USER_ID}', 'openai', 'sk-demo-openai', NULL, 'gpt-4o', 1, '${now}', '${now}'),
-  ('uak-2', '${SEED_USER_2_ID}', 'anthropic', 'sk-demo-anthropic', NULL, 'claude-3-5-sonnet', 1, '${now}', '${now}');`);
+  ('uak-1', '${SEED_USER_ID}', 'openai', 'sk-demo-openai', NULL, '${BYOK_DEFAULT_MODELS.openai}', 1, '${now}', '${now}'),
+  ('uak-2', '${SEED_USER_2_ID}', 'anthropic', 'sk-demo-anthropic', NULL, '${BYOK_DEFAULT_MODELS.anthropic}', 1, '${now}', '${now}');`);
 
   parts.push(`INSERT INTO tickets (id, user_id, subject, message, status, created_at, updated_at)
 VALUES

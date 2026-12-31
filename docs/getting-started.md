@@ -8,8 +8,8 @@ Welcome to **MagicAppDev** — the AI-powered, fullstack application building pl
 
 ### 1. Prerequisites
 
-- **Bun** (required v1.3.0 or higher)
-- **Node.js** (v18+)
+- **Bun** (required v1.4.0 or higher)
+- **Node.js** (v22+)
 - **Wrangler CLI** (`bun add -g wrangler`)
 
 ### 2. Clone and Install
@@ -65,5 +65,5 @@ This creates demo users, projects, chat sessions, AI keys, tickets, project file
 - **`packages/agent`**: Stateful Cloudflare Agents SDK integration for autonomous coding loops.
 - **`packages/templates`**: Handlebars-based code generation templates.
 - **`packages/cli`**: `create-magicappdev-app` CLI tool published on npm.
-- **`apps/web`**: Next.js/Vite web application dashboard and AI chat interface.
-- **`apps/mobile`**: Ionic + Capacitor cross-platform mobile application.
+- **`apps/web`**: Vite + React Router web application dashboard and AI chat interface.
+- **`apps/mobile`**: Expo SDK 58 cross-platform mobile application.

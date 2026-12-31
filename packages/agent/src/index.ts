@@ -10,6 +10,11 @@ import {
   requiresApproval,
 } from "./tools";
 import {
+  WORKERS_AI_MODELS,
+  extractWorkersAiText,
+  resolveWorkersAiModel,
+} from "@magicappdev/shared/constants";
+import {
   safeGlobToRegExp,
   validateProjectFilePath,
 } from "./lib/agent-utils.js";
@@ -18,6 +23,7 @@ import { createDatabase, projectFiles, eq, and } from "@magicappdev/database";
 import { registry } from "@magicappdev/templates-engine/registry";
 import { upsertProjectFile } from "./lib/project-files.js";
 import { MessageType } from "@magicappdev/shared/types";
+import { ModelRouter } from "./lib/model-router.js";
 import type { Connection, WSMessage } from "agents";
 import { Agent, routeAgentRequest } from "agents";
 
@@ -67,25 +73,7 @@ export interface AgentState {
   toolsEnabled: boolean;
 }
 
-const MODELS = {
-  chat: "@cf/meta/llama-3.1-8b-instruct-fp8",
-  complex: "@cf/meta/llama-3.3-70b-instruct-fp8",
-  fast: "@cf/meta/llama-3.2-3b-instruct",
-  code: "@cf/qwen/qwen2.5-coder-32b-instruct",
-};
-
-class ModelRouter {
-  static route(content: string): keyof typeof MODELS {
-    const complexityScore = (
-      content.match(/code|function|class|api|database|schema/gi) || []
-    ).length;
-    if (content.length > 500 || complexityScore > 3) return "complex";
-    if (content.match(/write|generate|create/i) && complexityScore > 0)
-      return "code";
-    if (content.length < 50) return "fast";
-    return "chat";
-  }
-}
+export { ModelRouter };
 
 /**
  * MagicAgent - Stateful AI App Builder with Tool Use
@@ -1535,19 +1523,16 @@ Respond with a JSON object: { "summary": "one-line cause", "patch": "exact code 
   }
 
   private async fetchAnalysis(prompt: string): Promise<unknown> {
-    const response = await this.env.AI.run(
-      "@cf/meta/llama-3.3-70b-instruct-fp8",
-      {
-        messages: [
-          {
-            role: "system",
-            content: "You are a debugger. Always respond with valid JSON only.",
-          },
-          { role: "user", content: prompt },
-        ],
-        response_format: { type: "json_object" },
-      },
-    );
+    const response = await this.env.AI.run(WORKERS_AI_MODELS.complex, {
+      messages: [
+        {
+          role: "system",
+          content: "You are a debugger. Always respond with valid JSON only.",
+        },
+        { role: "user", content: prompt },
+      ],
+      response_format: { type: "json_object" },
+    });
     const str = (response as AiResponse).response;
     if (!str) return null;
     try {
@@ -1665,16 +1650,11 @@ Respond with a JSON object: { "summary": "one-line cause", "patch": "exact code 
     this.setState({ ...this.state, messages: updatedMessages });
 
     // Determine Model — use user-selected model when provided, else auto-route
-    const MODEL_KEY_MAP: Record<string, keyof typeof MODELS> = {
-      "cloudflare-llama-3.3": "complex",
-      "deepseek-r1": "complex",
-      "openai-gpt-4o": "complex",
-      "anthropic-claude-3.5": "complex",
-    };
-    const modelKey = userSelectedModel
-      ? (MODEL_KEY_MAP[userSelectedModel] ?? ModelRouter.route(content))
-      : ModelRouter.route(content);
-    const model = MODELS[modelKey];
+    const model = resolveWorkersAiModel(
+      userSelectedModel,
+      ModelRouter.route(content),
+      this.env.MODEL_ID,
+    );
 
     const templates = registry.getMetadata();
     const templateContext = templates
@@ -1716,7 +1696,7 @@ You can call these MCP server tools using the mcpCallTool action with the server
 
     // Determine context and select appropriate prompt template
     let systemPromptFinal = `You are the MagicAppDev assistant, an expert AI App Builder.
-You are running on Cloudflare Workers and using ${modelKey} model.
+You are running on Cloudflare Workers and using ${model} model.
 
 Available templates:
 ${templateContext}
@@ -1766,7 +1746,7 @@ User Request: ${userPrompt}`;
       connection.send(
         JSON.stringify({
           type: "chat_start",
-          model: modelKey,
+          model,
         }),
       );
 
@@ -1829,13 +1809,14 @@ User Request: ${userPrompt}`;
                   const data = line.slice(6).trim();
                   if (data === "[DONE]") continue;
                   try {
-                    const parsed = JSON.parse(data) as AiResponse;
-                    if (parsed.response) {
-                      assistantContent += parsed.response;
+                    const parsed = JSON.parse(data) as unknown;
+                    const chunk = extractWorkersAiText(parsed);
+                    if (chunk) {
+                      assistantContent += chunk;
                       connection.send(
                         JSON.stringify({
                           type: MessageType.CHAT_CHUNK,
-                          content: parsed.response,
+                          content: chunk,
                         }),
                       );
                     }
@@ -1850,9 +1831,8 @@ User Request: ${userPrompt}`;
           }
         } else {
           // Non-streaming response fallback
-          const response = aiResult as AiResponse;
-          if (response && response.response) {
-            assistantContent = response.response;
+          assistantContent = extractWorkersAiText(aiResult);
+          if (assistantContent) {
             connection.send(
               JSON.stringify({
                 type: MessageType.CHAT_CHUNK,
@@ -2091,13 +2071,10 @@ Context: ${context || "A fullstack app builder platform"}
 Output JSON format: { "suggestions": ["Idea 1", "Idea 2"] }`;
 
     try {
-      const response = (await this.env.AI.run(
-        "@cf/meta/llama-3.1-8b-instruct-fp8",
-        {
-          messages: [{ role: "system", content: systemPrompt }],
-          response_format: { type: "json_object" },
-        },
-      )) as AiResponse | { response: string };
+      const response = (await this.env.AI.run(WORKERS_AI_MODELS.fast, {
+        messages: [{ role: "system", content: systemPrompt }],
+        response_format: { type: "json_object" },
+      })) as AiResponse | { response: string };
 
       const result =
         "response" in response && typeof response.response === "string"

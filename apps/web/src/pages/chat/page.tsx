@@ -11,6 +11,11 @@ import {
   Bot,
 } from "lucide-react";
 import {
+  DEFAULT_WORKERS_AI_CHAT_MODEL,
+  MODEL_CATALOG,
+  type ModelCatalogEntry,
+} from "@magicappdev/shared/constants";
+import {
   isStitchConfigured,
   generateStitchStarterScreen,
   type StitchStarterScreen,
@@ -29,6 +34,7 @@ import { MessageType } from "@magicappdev/shared/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
 
 import {
   TemplateGallery,
@@ -105,8 +111,9 @@ export default function ChatPage() {
   const [canvasViewMode, setCanvasViewMode] = useState<
     "split" | "chat" | "preview"
   >("split");
+  const [models, setModels] = useState<ModelCatalogEntry[]>(MODEL_CATALOG);
   const [selectedModel, setSelectedModel] = useState<string>(
-    "cloudflare-llama-3.3",
+    DEFAULT_WORKERS_AI_CHAT_MODEL,
   );
 
   const pendingFilesRef = useRef<GeneratedFile[]>([]);
@@ -123,6 +130,27 @@ export default function ChatPage() {
   useEffect(() => {
     scrollToBottom();
   }, [scrollToBottom]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .unwrap<{ models: ModelCatalogEntry[] }>("/ai/models")
+      .then(data => {
+        if (cancelled || !data.models?.length) return;
+        setModels(data.models);
+        setSelectedModel(current =>
+          data.models.some(model => model.id === current)
+            ? current
+            : data.models[0].id,
+        );
+      })
+      .catch(() => {
+        // Keep registry fallbacks when /ai/models is unreachable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Initialize chat session for persistence
   useEffect(() => {
@@ -794,14 +822,11 @@ export default function ChatPage() {
                   onChange={e => setSelectedModel(e.target.value)}
                   className="bg-zinc-900 border border-zinc-700 text-xs text-zinc-300 rounded-lg px-2 py-1 outline-none"
                 >
-                  <option value="cloudflare-llama-3.3">
-                    Cloudflare Llama 3.3
-                  </option>
-                  <option value="deepseek-r1">DeepSeek R1</option>
-                  <option value="openai-gpt-4o">OpenAI GPT-4o</option>
-                  <option value="anthropic-claude-3.5">
-                    Anthropic Claude 3.5
-                  </option>
+                  {models.map(model => (
+                    <option key={model.id} value={model.id}>
+                      {model.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 

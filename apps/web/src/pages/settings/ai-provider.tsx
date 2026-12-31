@@ -7,6 +7,10 @@ import {
   AlertCircle,
   HelpCircle,
 } from "lucide-react";
+import {
+  BYOK_DEFAULT_MODELS,
+  getByokDefaultModel,
+} from "@magicappdev/shared/constants";
 import { Typography } from "@/components/ui/Typography";
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
@@ -71,16 +75,16 @@ export default function AiProviderSettingsPage() {
     setProvider(val);
     if (val === "openai") {
       setBaseUrl("https://api.openai.com/v1");
-      setModelName("gpt-4o");
+      setModelName(getByokDefaultModel(val));
     } else if (val === "anthropic") {
       setBaseUrl("https://api.anthropic.com/v1");
-      setModelName("claude-3-5-sonnet-20241022");
+      setModelName(getByokDefaultModel(val));
     } else if (val === "deepseek") {
       setBaseUrl("https://api.deepseek.com/v1");
-      setModelName("deepseek-chat");
+      setModelName(getByokDefaultModel(val));
     } else if (val === "groq") {
       setBaseUrl("https://api.groq.com/openai/v1");
-      setModelName("llama-3.3-70b-versatile");
+      setModelName(getByokDefaultModel(val));
     } else if (val === "custom") {
       setBaseUrl("");
       setModelName("");
@@ -205,10 +209,10 @@ export default function AiProviderSettingsPage() {
                 onChange={handleProviderChange}
                 disabled={isSubmitting}
               >
-                <option value="openai">OpenAI (GPT-4o, etc.)</option>
+                <option value="openai">OpenAI</option>
                 <option value="anthropic">Anthropic (Claude)</option>
                 <option value="deepseek">DeepSeek</option>
-                <option value="groq">Groq (Llama 3)</option>
+                <option value="groq">Groq</option>
                 <option value="custom">Custom OpenAI-Compatible</option>
               </select>
             </div>
@@ -218,7 +222,7 @@ export default function AiProviderSettingsPage() {
                 Model Name (Optional)
               </label>
               <Input
-                placeholder="e.g. gpt-4o, claude-3-5-sonnet"
+                placeholder={`e.g. ${BYOK_DEFAULT_MODELS.openai}, ${BYOK_DEFAULT_MODELS.anthropic}`}
                 value={modelName}
                 onChange={e => setModelName(e.target.value)}
                 disabled={isSubmitting}

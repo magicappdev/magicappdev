@@ -1,111 +1,95 @@
 # MagicAppDev Roadmap
 
-> **Scope:** Phases A → B → C  
-> **Mode:** Local build & local deploy only (`wrangler dev` / `wrangler deploy` from each package).  
-> **GitHub Releases:** Consider `gh release create` when pushing signed tags for versioned agent packages.  
-> **Last updated:** 2026-08-29
+> **Scope:** Revival + feature work after the December 2026 modernization.
+> **Mode:** Local checks first, then Cloudflare / EAS production deploys.
+> **Last updated:** 2026-12-31
+
+This file supersedes the August 2026 Phases A–C tracker. Completed items from
+that tracker are preserved below.
 
 ---
 
-## Phase A — Platform Reliability
+## Preserved completed work
 
-**Goal:** Harden the existing API + agent surface so local development is stable and observable.  
-**Estimated effort:** ~1 week  
-**Deploy target:** Local Wrangler only.
-
-### A1 – Rate Limiting + Structured Request Logging
-
-- Add `rateLimitMiddleware` to `packages/api/src/middleware/rate-limit.ts` (KV-backed sliding window).
-- Add structured JSON logging middleware after rate limit.
-- Write unit tests under `packages/api/test/`.
-- Verify locally with `cd packages/api && wrangler dev`.
-
-**Files:** `packages/api/src/middleware/rate-limit.ts`, `packages/api/src/app.ts`, `packages/api/test/rate-limit.test.ts`
-
-### A2 – Build System Consolidation (Turborepo single source of truth) ✅
-
-- Removed `.nxignore`, `nx.json`, `project.json` files, and `migrations.json`.
-- Removed `nx-mcp` from `.mcp.json`, `.gemini/settings.json`, and `.claude/settings.local.json`.
-- Removed `"nx": true` from `knip.json`.
-- Updated root scripts to use `turbo` exclusively.
-- Verified `bun run build && bun run typecheck` from root.
-
-**Files:** `turbo.json`, root `package.json`
+- [x] **A2** Build system consolidation — Turborepo is the single source of truth.
+- [x] **A1** Rate limiting + structured request logging on the API Worker.
+- ⚠️ **B1** Docker Compose quickstart cancelled. Local setup is `bun install` plus package `dev` scripts.
+- [x] **B3** Database seeding utilities (`packages/database` `seed` / `--reset`).
+- [x] **C1** MCP tool integration in `@magicappdev/agent`.
+- [x] **C2** Lightweight Live Preview with iframe relay, CSS/SCSS bundling, and hot reload.
 
 ---
 
-## Phase B — Developer Experience
+## Now (revival)
 
-**Goal:** Make local contributor setup trivial and wire the CLI to actually generate code.  
-**Estimated effort:** ~1–2 weeks  
-**Deploy target:** Local Wrangler only.
+### Phase 0 — Baseline and hygiene
 
-### B1 – Docker Compose Quickstart ⚠️ Cancelled
+- [x] Resolve dirty lockfile and `bun install`.
+- [x] Align Wrangler on `^4.177.0` and bump Worker `compatibility_date` values to `2026-12-30`.
+- [x] Truth-up stack claims that web is Vite and mobile is Expo.
+- [x] Keep TypeScript `5.9.3` on root/packages; mobile stays on Expo's `~6.0.3` pin.
 
-Docker-based Android build files (`Dockerfile.android`, `docker-compose.android.yml`) have been
-removed. Mobile builds now work natively via Expo CLI on Windows. The WebContainer-based
-preview handles cross-platform consistency in-browser. New contributors use:
+### Phase 1 — Package updates
 
-```bash
-bun install
-bun run dev       # starts web dev server
-cd packages/api && bun run dev   # API on :8787
-cd packages/agent && bun run dev  # Agent on :8788
-```
+- [x] Patch/minor sweep across workspace packages.
+- [x] Targeted majors that the graph required (including Expo SDK 58 peers).
 
-### B2 – CLI Template Rendering
+### Phase 2 — Model registry
 
-- Add `generate` command to `packages/cli/src/commands/`.
-- Consume `@magicappdev/templates` registry; prompt for variables.
-- Write rendered files to disk with explicit `.js` extensions.
-- Test end-to-end with `npx create-magicappdev-app`.
+- [x] Verify live Workers AI and BYOK catalogs before hardcoding IDs.
+- [x] Central registry in `packages/shared/src/constants/models.ts`.
+- [x] Rewire API `/ai/models`, MagicAgent routing, llmchat, web/mobile pickers, and seed defaults.
+- [x] Registry, `/ai/models` contract, and ModelRouter tests.
 
-**Files:** `packages/cli/src/commands/generate.ts`, `packages/cli/src/index.ts`
+### Phase 3 — Expo SDK 58 + EAS
 
-### B3 – Database Seeding Utilities
+- [x] Upgrade with `bunx expo install --fix` to Expo `~58.1.5`, React Native `0.88.2`, React `19.3.0`.
+- [x] Add `expo-asset`, `eas.json`, EAS Update URL, and `runtimeVersion`.
+- [x] Reconcile root mobile GitHub workflows with nested `apps/mobile/.github/workflows/`.
+- [ ] User-run device smoke: dev build, `magicappdev://` auth callback, SecureStore session, chat streaming.
 
-- Create `packages/database/src/seed.ts` with demo user, project, and chat data.
-- Add `bun run seed` script in `packages/database/package.json`.
-- Support `--reset` flag to wipe and reseed.
+### Phase 4 — Production revival
 
-**Files:** `packages/database/src/seed.ts`, `packages/database/package.json`
+- [x] Local and production D1 migrations (`migrate:local` / `migrate:prod`).
+- [x] `wrangler deploy --dry-run` then deploy API, agent, llmchat, and web.
+- [x] CI gates: format check, Expo dependency check, mobile `check`, llmchat deploy.
+- [x] Production smoke: GitHub OAuth, `/ai/models` registry payload, `/ai/chat`, llmchat SSE, agent WebSocket.
+- [ ] BYOK write round-trip on an account that has a real provider key (GET currently returns an empty list).
 
----
+### Docs
 
-## Phase C — AI Agent Expansion
-
-**Goal:** Make the agent externally extensible via MCP and fix live preview.  
-**Estimated effort:** ~2–3 weeks  
-**Deploy target:** Local Wrangler only.
-
-### C1 – MCP Tool Integration (embedded in `@magicappdev/agent`) ✅
-
-- [x] Add MCP client capability to `packages/agent/src/`.
-- [x] Create `mcpConnect`, `mcpCallTool`, `mcpListTools`, `mcpReadResource`, `mcpGetPrompt`, `mcpRemoveServer` agent tools in `packages/agent/src/tools.ts`.
-- [x] Wire `executeToolAction` to use SDK-native `addMcpServer`, `removeMcpServer`, `getMcpServers`, `mcp.callTool`, `mcp.readResource`, `mcp.getPrompt`.
-- [x] Remove `mcpConnections` from `AgentState`; add `onStart` lifecycle hook for MCP connection restoration.
-- [x] Expose MCP server config in agent system prompt (connected servers and tool counts).
-- [x] Reuse existing `executeToolAction` flow — no new Worker routes required.
-
-**Files:** `packages/agent/src/tools.ts`, `packages/agent/src/index.ts`
-
-### C2 – Lightweight Live Preview ✅
-
-- Enhanced `LivePreview.tsx` with `srcdoc` iframe + `postMessage` relay.
-- Added CSS file bundling and SCSS compilation (via `sass.js`) in `buildPreviewHtml`.
-- Console interceptor + error relay already wired via `postMessage`.
-- Hot reload via `MAGICAPPDEV_UPDATE_HTML` message with 800ms debounce.
-
-**Files:** `apps/web/src/components/workspace/LivePreview.tsx`
+- [x] Rewrite this roadmap with Now / Next / Later.
+- [x] Truth-up `AGENTS.md`, `README.md`, and `docs/getting-started.md`.
 
 ---
 
-## Deployment Notes
+## Next
 
-- All phases deploy locally via Wrangler CLI:
-  - API: `cd packages/api && wrangler deploy`
-  - Agent: `cd packages/agent && wrangler deploy`
-- No GitHub Actions mobile or release pipelines are modified in this roadmap.
-- When ready for tagged releases, evaluate:
-  - `git tag -a v0.1.0 -m "Phase A complete"`
-  - `gh release create v0.1.0 --generate-notes`
+- [ ] Visual builder polish on LivePreview plus agent tool-approval UX (`packages/agent/src/tools.ts`).
+- [ ] CLI `generate` end-to-end against the templates registry (old B2) plus `templates sync`.
+- [ ] Global search across projects and templates; project sharing links.
+- [ ] BYOK expansion: OpenRouter / Gemini providers; embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.
+- [ ] Mobile: Expo push notifications, offline project cache, Android deep-link reliability.
+- [ ] Set production `AI_GATEWAY_ID` and `AI_KEY_ENCRYPTION_SECRET` if those names are still unset.
+- [x] Production web `VITE_AGENT_URL` points at `https://magicappdev-agent.magicappdev.workers.dev`.
+
+---
+
+## Later
+
+- [ ] Template marketplace / discovery; team collaboration and comments.
+- [ ] Discord bot on the interactions endpoint in `AGENTS.md` (needs a real domain first).
+- [ ] i18n in shared; D1 backup/restore automation (`backup.ts` exists).
+- [ ] Onboarding analytics funnel.
+- [ ] Mobile E2E coverage.
+
+---
+
+## Verification
+
+- `bun run check`
+- `turbo build --filter=@magicappdev/<pkg>`
+- Vitest suites and Playwright web e2e
+- `wrangler deploy --dry-run` for API, agent, llmchat, and web
+- `bunx expo install --check`, `expo-doctor`, Android/web `expo export`
+- Production smoke listed in Phase 4

@@ -38,7 +38,7 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 - **CLI Tool**: Generate and manage app code, components, and packages with ease.
 - **Template Gallery**: Built-in templates for React Native + Expo Router and Hono + Drizzle API, with client-side preview and ZIP download in the admin console.
 - **Web Interface**: Interactive AI chat for app creation, hot reload preview, and prompt suggestions.
-- **Mobile App**: Ionic + Capacitor-based app with interactive AI chat (SSE streaming), deep link authentication, and cross-platform component sharing.
+- **Mobile App**: Expo SDK 58 app with interactive AI chat, deep link authentication, and shared model picker data from `GET /ai/models`.
 - **API & Database**: High-performance backend on Cloudflare Workers/D1 with integrated AI model routing, provider support, and secure Bring Your Own Key (BYOK) storage using application-layer AES-GCM encryption.
 - **AI Integration**: Real-time streaming AI chat using Cloudflare Workers AI and BYOK custom providers (OpenAI, Anthropic, DeepSeek, Groq, Custom).
 - **Extensibility**: Highly customizable with plugins and good debugging utilities.
@@ -47,7 +47,7 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 
 ### Prerequisites
 
-- Node.js (v20 or higher)
+- Node.js (v22 or higher)
 - Bun (v1.4 or higher; the build toolchain requires ^1.4 via `devEngines`)
 - Git
 
@@ -68,12 +68,21 @@ A comprehensive monorepo-based fullstack app building platform inspired by Expo,
 
 3. **Set Up Environment Variables**:
 
-   Create a `.env` file in the root directory and add the necessary environment variables. Refer to the [Configuration & Customization](#configuration--customization) section for details.
+   Copy package examples instead of a single root `.env`: `apps/web/.env.example` and `packages/api/.env.example`. Refer to the [Configuration & Customization](#configuration--customization) section for details.
 
 4. **Build the Project**:
 
    ```bash
    bun run build
+   ```
+
+5. **Run local servers**:
+
+   ```bash
+   cd packages/api && bun run dev     # API on :8787
+   cd packages/agent && bun run dev   # Agent on :8788
+   cd apps/web && bun run dev         # Web on :3100
+   cd apps/mobile && bun run dev      # Expo
    ```
 
 ### OS-Specific Notes
@@ -111,7 +120,7 @@ The web interface is hosted at `*.magicappdev.workers.dev` (Cloudflare Workers).
 
 ### Mobile App
 
-The mobile app is built using Ionic + Capacitor and mirrors the features of the web interface.
+The mobile app is built with Expo SDK 58 and Expo Router, and mirrors the features of the web interface.
 
 > `apps/mobile` is treated as its own repo/workflow surface. For mobile-only work, use `apps/mobile` as the working root. Mobile workflow files live under `apps/mobile/.github/workflows/` in this repository and should not be confused with the root `.github/workflows/`.
 
@@ -160,8 +169,8 @@ magicappdev/
 
 ### Key Directories and Files
 
-- **`apps/web`**: Next.js-based web interface.
-- **`apps/mobile`**: Ionic + Capacitor mobile app with its own repo/workflow surface.
+- **`apps/web`**: Vite + React Router web interface.
+- **`apps/mobile`**: Expo SDK 58 mobile app with its own repo/workflow surface.
 - **`packages/cli`**: CLI tool for generating and managing app code.
 - **`packages/api`**: API for backend services.
 - **`packages/database`**: Database integration.
@@ -330,17 +339,15 @@ MagicAppDev is licensed under the [MIT License](LICENSE).
 
 - **Turborepo**: For efficient monorepo management.
 - **Bun**: For fast and disk-space-efficient package management.
-- **Next.js**: For the web interface.
-- **React Native**: For the mobile app.
+- **Vite + React Router**: For the web interface.
+- **Expo / React Native**: For the mobile app.
 - **Cloudflare**: For API and database hosting.
 
 ## Roadmap & Future Plans
 
 ### Upcoming Features
 
-- **Plugin System**: Enhance extensibility with a plugin system.
-- **Additional Templates**: Add more templates for generating components and apps.
-- **Improved AI Integration**: Enhance AI-powered code generation and error fixing.
+See [docs/roadmap.md](docs/roadmap.md) for the current Now / Next / Later list.
 
 ### Milestones
 

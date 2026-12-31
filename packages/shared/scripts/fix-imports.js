@@ -19,7 +19,7 @@ function fixImportsInFile(filePath) {
   // Fix all relative imports including type-only imports
   // Matches: from "./path", from './path', type { X } from "./path"
   content = content.replace(
-    /(["'])(\.\/[^"']+)\1/g,
+    /(["'])(\.\.?\/[^"']+)\1/g,
     (match, quote, importPath) => {
       // Don't modify if it already has an extension
       if (

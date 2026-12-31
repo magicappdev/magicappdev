@@ -16,12 +16,12 @@ This document provides detailed documentation for each package in the MagicAppDe
 - **Monorepo Management**: Turborepo with Bun for package management, including local/remote caching
 - **Backend**: Cloudflare Workers with Hono framework
 - **Database**: Cloudflare D1 with Drizzle ORM
-- **Frontend (Web)**: Next.js with TypeScript
-- **Frontend (Mobile)**: Ionic with Capacitor
+- **Frontend (Web)**: Vite 8 + React Router 7 + Tailwind CSS 4 with TypeScript
+- **Frontend (Mobile)**: Expo SDK 58 (`expo ~58.1.5`, React Native `0.88.2`, React `19.3.0`) with Expo Router
 - **Authentication**: GitHub OAuth with JWT session management
-- **AI Integration**: Cloudflare AI Gateway for optimized model access
-- **Build System**: Hybrid Nx + Turborepo setup (in progress of consolidation)
-- **Testing**: Vitest for unit tests, Playwright for E2E tests (planned)
+- **AI Integration**: Shared model registry in `packages/shared/src/constants/models.ts`, served by `GET /ai/models`
+- **Build System**: Turborepo with Bun workspaces
+- **Testing**: Vitest for unit tests, Playwright for web E2E tests
 - **Deployment**: Cloudflare Workers platform with GitHub Actions CI/CD
 
 ## Discord Bot Configuration
@@ -83,7 +83,7 @@ Shared utilities, types, and constants for MagicAppDev, providing a consistent f
 - **API Client**: Unified `ApiClient` with support for JWT authentication, token refreshing, and Server-Sent Events (SSE) streaming.
 - **Types**: Unified application types (User, Project, AiMessage) and API request/response contracts.
 - **Utilities**: Logger, validation, and standard string manipulation tools.
-- **Constants**: Theme constants, default configurations, and shared values.
+- **Constants**: Theme constants, default configurations, shared values, and the Workers AI / BYOK model registry.
 
 #### Current Status (September 2026)
 
@@ -92,6 +92,7 @@ Shared utilities, types, and constants for MagicAppDev, providing a consistent f
 - ✅ Utility functions for common operations
 - ✅ Theme constants for mobile application
 - ✅ Validation schemas using Zod
+- ✅ Central model registry (`WORKERS_AI_MODELS`, `BYOK_DEFAULT_MODELS`, `MODEL_CATALOG`)
 
 #### Integration Points
 
@@ -311,20 +312,20 @@ LLM chat integration for AI-powered conversations within applications, providing
 
 #### Description
 
-Next.js-based web application providing the primary user interface for MagicAppDev, including AI chat, project management, and no-code app generation capabilities.
+Vite + React Router web application providing the primary user interface for MagicAppDev, including AI chat, project management, and no-code app generation capabilities.
 
 #### Architecture
 
-- **Framework**: Next.js with TypeScript
-- **UI**: Tailwind CSS for styling
+- **Framework**: Vite 8 with React Router 7 and TypeScript
+- **UI**: Tailwind CSS 4 for styling
 - **State Management**: React Context API
 - **Authentication**: GitHub OAuth with JWT
 - **Real-time**: WebSocket connection for AI chat
-- **Deployment**: Cloudflare Workers
+- **Deployment**: Cloudflare Workers (static assets SPA)
 
-#### Current Status (September 2026)
+#### Current Status (December 2026)
 
-- ✅ Modern Next.js application structure
+- ✅ Modern Vite + React Router application structure
 - ✅ Real-time AI Chat with streaming
 - ✅ Project management interface
 - ✅ GitHub OAuth integration
@@ -348,20 +349,20 @@ Next.js-based web application providing the primary user interface for MagicAppD
 
 #### Description
 
-Ionicframeworkd based mobile application mirroring the web interface features, providing on-the-go access to MagicAppDev capabilities.
+Expo Router mobile application mirroring the web interface features, providing on-the-go access to MagicAppDev capabilities.
 
 #### Architecture
 
-- **Framework**: Ionicframework with Capacitor
-- **UI**: Native components with custom styling
+- **Framework**: Expo SDK 58 with Expo Router and React Native 0.88
+- **UI**: React Native components with custom styling
 - **State Management**: React Context API
 - **Authentication**: GitHub OAuth with JWT
 - **Real-time**: WebSocket connection for AI chat
 - **Themes**: Light/Dark/Auto theme support
 
-#### Current Status (September 2026)
+#### Current Status (December 2026)
 
-- ✅ Ionicframework with Capacitor
+- ✅ Expo Router with Expo development builds
 - ✅ GitHub Auth integration
 - ✅ Projects listing interface
 - ✅ Streaming AI Chat
@@ -375,6 +376,8 @@ Ionicframeworkd based mobile application mirroring the web interface features, p
 - ✅ Back navigation fixed for hidden tab screens
 - ✅ OpenCode endpoint corrected to opencode.ai/zen/v1
 - ✅ Website link added in profile settings
+- ✅ Expo SDK 58, EAS Build profiles in `apps/mobile/eas.json`, and EAS Update channels
+- ✅ Chat and BYOK settings read the shared model registry / `GET /ai/models`
 
 #### Usage Guidelines
 
@@ -392,40 +395,30 @@ Ionicframeworkd based mobile application mirroring the web interface features, p
 
 ### GitHub Actions
 
-- **ci.yml**: Automated testing, linting, and typechecking.
-- **deploy.yml**: Automatic deployment to Cloudflare on merge to `main`.
+- **ci.yml**: Formatting check, lint, typecheck, build, tests, Expo dependency check, mobile `check`, Playwright, knip, audit.
+- **deploy.yml**: D1 production migrations, then API, agent, llmchat, and web deploys on merge to `main`.
+- **mobile.yml** / **mobile-release.yml**: Root monorepo mobile CI, export, optional EAS Build/Update when `EXPO_TOKEN` is set.
+- Nested `apps/mobile/.github/workflows/` stays the workflow root when operating as the mobile repo.
 
 ### Build System
 
 - **Turborepo**: Primary build system with caching
-- **Nx**: Secondary build system for project management
 - **Bun**: Package management with workspaces
 
 ### Current Issues & Optimizations Needed
 
-#### Build System Consolidation 🔧
-
-- Hybrid Nx + Turborepo setup causing inconsistencies
-- Missing `project.json` files for apps/mobile and apps/web
-- Mobile project not properly registered in Nx workspace
-- Inconsistent build targets across projects
-
 #### Mobile CI/CD Gaps 📱
 
-- No automated mobile app builds in GitHub Actions
-- Missing iOS/Android deployment workflows
-- No mobile app testing configuration
-- No app store deployment automation
+- Device smoke tests remain a manual step
+- EAS jobs skip cleanly until `EXPO_TOKEN` is configured in GitHub secrets
 
 #### E2E Testing Gaps 🧪
 
-- No end-to-end testing setup with Playwright or similar
 - Missing mobile app E2E tests
-- No web app E2E test coverage
 
 #### Integration Gaps 🔗
 
-- MCP integration not implemented across components
+- Agent MCP tools are implemented; broader product MCP surfaces are still incomplete
 - Code generation not fully implemented in CLI
 - Docker-Compose quickstart not available
 
@@ -483,9 +476,64 @@ Ionicframeworkd based mobile application mirroring the web interface features, p
 ### Low Priority
 
 - [ ] Add more comprehensive API documentation.
-- [ ] Implement database seeding utilities.
+- [x] Implement database seeding utilities.
 - [ ] Add internationalization support.
 - [ ] Implement offline capabilities for mobile app.
+
+## Commands
+
+Always run from the repo root with Bun:
+
+- `bun install`
+- `bun run check`
+- `bun run build`
+- `bun run typecheck`
+- `bun run test`
+- `bun run expo:check`
+- `cd packages/api && bun run dev`
+- `cd packages/agent && bun run dev`
+- `cd apps/web && bun run dev`
+- `cd apps/mobile && bun run dev`
+
+## Layout
+
+- `apps/web` — Vite + React Router
+- `apps/mobile` — Expo Router (own workflow surface)
+- `packages/api`, `packages/agent`, `packages/llmchat` — Cloudflare Workers
+- `packages/shared` — types, ApiClient, model registry
+- `packages/database` — Drizzle / D1
+- `docs/roadmap.md` — Now / Next / Later
+
+## Conventions
+
+- Local TypeScript imports use explicit `.js` extensions, except `@magicappdev/shared` source, which stays extensionless because Metro bundles it.
+- Workspace packages use the `@magicappdev/` prefix.
+- Model IDs come from `packages/shared/src/constants/models.ts`.
+
+## Gotchas
+
+- Use `bunx expo install --fix`, not `npx expo install --fix` (`devEngines` is Bun).
+- `expo-doctor` npm-explain checks fail in this Bun workspace; treat those three failures as non-blocking.
+- Mobile ESLint must ignore `dist/`, `dist-web/`, and `dist-android/`.
+- Shared `scripts/fix-imports.js` must rewrite both `./` and `../` dist imports to `.js` so Node ESM can load `@magicappdev/shared/api`.
+- Production web chat must target `magicappdev-agent`, not `magicappdev-agent-minimal`.
+- Wrangler config files under `packages/*` and `apps/*` are gitignored.
+
+## Current work
+
+See `docs/roadmap.md`. Revival phases 0–4 landed; remaining Now items are user-run device smoke and a BYOK write round-trip.
+
+## Learned preferences
+
+- User runs ADB / physical-device installs themselves.
+- Do not print secret values, tokens, or account IDs in chat.
+
+## Learned workspace facts
+
+- Web is Vite 8 + React Router 7.
+- Mobile is Expo SDK 58.
+- Default Workers AI chat model is `@cf/google/gemma-4-26b-a4b-it`.
+- `/ai*` API routes require auth.
 
 ## Conclusion
 
@@ -501,8 +549,8 @@ Always run these commands from the root directory using Bun.
 - **Build Package**: `turbo build --filter=@magicappdev/<package-name>`
 - **Format Code**: `bun run format` (runs Prettier)
 - **Fix Linting**: `bun run lint:fix` (runs ESLint)
-- **Typecheck All**: `bun run typecheck` (runs Nx/TypeScript)
-- **Full Check**: `bun run check` (format + lint:fix + typecheck + build)
+- **Typecheck All**: `bun run typecheck` (Turborepo + TypeScript)
+- **Full Check**: `bun run check` (turbo build+lint+typecheck+test, then mobile check)
 
 ### 2. Code Style Guidelines
 

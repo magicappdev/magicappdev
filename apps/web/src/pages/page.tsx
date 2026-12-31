@@ -67,7 +67,7 @@ export default function HomePage() {
           />
           <FeatureCard
             title="Universal Apps"
-            description="Target Web, iOS, and Android from a single monorepo using Next.js and Expo."
+            description="Target Web, iOS, and Android from a single monorepo using Vite and Expo."
             icon={<Smartphone size={32} />}
           />
           <FeatureCard

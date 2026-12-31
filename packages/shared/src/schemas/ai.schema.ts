@@ -9,6 +9,10 @@ export const aiProviderSchema = z.enum([
   "workers-ai",
   "openai",
   "anthropic",
+  "deepseek",
+  "groq",
+  "opencode",
+  "custom",
   "gemini",
   "openrouter",
 ]);

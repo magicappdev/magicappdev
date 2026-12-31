@@ -8,11 +8,15 @@
  *
  * @license MIT
  */
+import { DEFAULT_WORKERS_AI_CHAT_MODEL } from "@magicappdev/shared/constants";
 import { Env, ChatMessage } from "./types";
 
 // Model ID for Workers AI model
 // https://developers.cloudflare.com/workers-ai/models/
-const MODEL_ID = "@cf/meta/llama-3.1-8b-instruct-fp8";
+const MODEL_ID = DEFAULT_WORKERS_AI_CHAT_MODEL;
+
+/** Wrangler-generated AiModels may lag {@link DEFAULT_WORKERS_AI_CHAT_MODEL}. */
+type WorkersAiRunModel = Parameters<Env["AI"]["run"]>[0];
 
 // Default system prompt
 const SYSTEM_PROMPT =
@@ -69,7 +73,7 @@ async function handleChatRequest(
     }
 
     const stream = await env.AI.run(
-      MODEL_ID,
+      MODEL_ID as WorkersAiRunModel,
       {
         messages,
         max_tokens: 1024,

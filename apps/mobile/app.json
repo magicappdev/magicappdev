@@ -7,6 +7,15 @@
     "icon": "./assets/images/icon.png",
     "scheme": "magicappdev",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "url": "https://u.expo.dev/a5a4e0f9-897d-40d9-bfae-5838d7ba497d",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "android": {
       "package": "com.magicappdev",
       "adaptiveIcon": {
@@ -30,10 +39,23 @@
       "expo-font",
       "expo-asset",
       "expo-image",
-      "expo-sharing"
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-updates"
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a5a4e0f9-897d-40d9-bfae-5838d7ba497d"
+      }
+    },
+    "owner": "magicappdev"
   }
 }

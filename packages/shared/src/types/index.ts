@@ -33,6 +33,8 @@ export type {
   TemplateFile,
   TemplateVariable,
   User,
+  AiProvider,
+  AIProviderType,
 } from "./app.types";
 
 // CLI types
@@ -58,7 +60,6 @@ export type {
   AiChatResponse,
   AiMessage,
   AiMessageRole,
-  AiProvider,
   AnalyticsSummary,
   ApiErrorResponse,
   ApiResponse,

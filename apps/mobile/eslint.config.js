@@ -17,7 +17,10 @@ export default [
       "no-undef": "error",
     },
     ignores: [
-      "dist/*",
+      "dist/**",
+      "dist-android/**",
+      "dist-web/**",
+      "android/**",
       ".expo/*",
       "src/components/**/*",
       "src/app/explore.tsx",

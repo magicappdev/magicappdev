@@ -8,6 +8,7 @@ import type {
   SearchProjectsResponse,
   User,
 } from "../types/index";
+import { extractWorkersAiText } from "../constants/models";
 
 export interface Ticket {
   id: string;
@@ -642,8 +643,9 @@ export class ApiClient {
 
             try {
               const parsed = JSON.parse(data);
-              if (parsed.response) {
-                yield parsed.response;
+              const chunk = extractWorkersAiText(parsed);
+              if (chunk) {
+                yield chunk;
               }
             } catch (e) {
               console.warn("Failed to parse SSE data chunk", e);

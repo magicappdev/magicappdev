@@ -5,6 +5,7 @@ import {
   View,
   TextInput,
   ScrollView,
+  type ScrollViewInstance,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
@@ -40,7 +41,7 @@ export default function FileEditorScreen() {
   const [editorMode, setEditorMode] = useState<"edit" | "preview">("edit");
   const [wordWrap, setWordWrap] = useState(true);
   const [lineNumber, setLineNumber] = useState("");
-  const previewScrollRef = useRef<ScrollView>(null);
+  const previewScrollRef = useRef<ScrollViewInstance>(null);
   const LINE_HEIGHT = 20;
 
   const loadFile = useCallback(async () => {

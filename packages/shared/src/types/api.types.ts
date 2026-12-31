@@ -3,18 +3,19 @@
  */
 
 import type {
-  Id,
-  PaginatedResponse,
-  PaginationParams,
-  Timestamp,
-} from "./common.types";
-import type {
+  AiProvider,
   Deployment,
   Project,
   ProjectConfig,
   Template,
   User,
 } from "./app.types";
+import type {
+  Id,
+  PaginatedResponse,
+  PaginationParams,
+  Timestamp,
+} from "./common.types";
 
 /** API error response structure */
 export interface ApiErrorResponse {
@@ -100,8 +101,7 @@ export interface ListTemplatesRequest extends PaginationParams {
 export type ListTemplatesResponse = PaginatedResponse<Template>;
 
 /** AI provider type */
-export type AiProvider =
-  "workers-ai" | "openai" | "anthropic" | "gemini" | "openrouter";
+export type { AiProvider };
 
 /** AI chat message role */
 export type AiMessageRole = "system" | "user" | "assistant";

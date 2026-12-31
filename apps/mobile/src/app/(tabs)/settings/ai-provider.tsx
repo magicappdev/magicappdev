@@ -11,6 +11,10 @@ import {
   View,
   BackHandler,
 } from "react-native";
+import {
+  BYOK_DEFAULT_MODELS,
+  getByokDefaultModel,
+} from "@magicappdev/shared/constants";
 import { api } from "../../../lib/api";
 import { useRouter } from "expo-router";
 
@@ -35,7 +39,9 @@ export default function AiProviderSettingsScreen() {
   const [provider, setProvider] = useState("openai");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("https://api.openai.com/v1");
-  const [modelName, setModelName] = useState("gpt-4o");
+  const [modelName, setModelName] = useState<string>(
+    BYOK_DEFAULT_MODELS.openai,
+  );
   const [isDefault, setIsDefault] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
@@ -73,16 +79,16 @@ export default function AiProviderSettingsScreen() {
     setProvider(selectedProvider);
     if (selectedProvider === "openai") {
       setBaseUrl("https://api.openai.com/v1");
-      setModelName("gpt-4o");
+      setModelName(getByokDefaultModel(selectedProvider));
     } else if (selectedProvider === "anthropic") {
       setBaseUrl("https://api.anthropic.com/v1");
-      setModelName("claude-3-5-sonnet-20241022");
+      setModelName(getByokDefaultModel(selectedProvider));
     } else if (selectedProvider === "deepseek") {
       setBaseUrl("https://api.deepseek.com/v1");
-      setModelName("deepseek-chat");
+      setModelName(getByokDefaultModel(selectedProvider));
     } else if (selectedProvider === "groq") {
       setBaseUrl("https://api.groq.com/openai/v1");
-      setModelName("llama-3.3-70b-versatile");
+      setModelName(getByokDefaultModel(selectedProvider));
     } else if (selectedProvider === "opencode") {
       setBaseUrl("https://opencode.ai/zen/v1");
       setModelName("opencode-zen-default");
@@ -234,7 +240,7 @@ export default function AiProviderSettingsScreen() {
         <Text style={styles.label}>Model Name (Optional)</Text>
         <TextInput
           style={styles.input}
-          placeholder="e.g. gpt-4o, claude-3-5-sonnet"
+          placeholder={`e.g. ${BYOK_DEFAULT_MODELS.openai}, ${BYOK_DEFAULT_MODELS.anthropic}`}
           placeholderTextColor="#94A3B8"
           value={modelName}
           onChangeText={setModelName}
