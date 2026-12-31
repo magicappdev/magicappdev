@@ -19,7 +19,7 @@
     "@magicappdev/database": "workspace:*",
     "@magicappdev/shared": "workspace:*",
     "@types/node": "^26.4.1",
-    "typescript": "~5.9.3",
+    "typescript": "7.1.2",
     "vitest": "^5.0.0",
     "wrangler": "^4.177.0"
   },

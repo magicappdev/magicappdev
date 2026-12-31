@@ -517,6 +517,7 @@ Always run from the repo root with Bun:
 - Mobile lint ignores live in root `bunfig.toml` `[lint]`: `dist/`, `dist-web/`, `dist-android/`, `android/`, and `.expo`.
 - `bun fmt`, `bun lint`, and `bun check` require Bun 1.5+. CI pins `1.5.0`.
 - Root, mobile, and llmchat aggregate scripts are `check:all` so `bun check` is the typechecker.
+- Workspace TypeScript is `7.1.2`. Expo SDK 58 still expects `typescript@~6.0.3`, so `apps/mobile/package.json` excludes `typescript` from `expo install --check`.
 - Shared `scripts/fix-imports.js` must rewrite both `./` and `../` dist imports to `.js` so Node ESM can load `@magicappdev/shared/api`.
 - Production web chat must target `magicappdev-agent`, not `magicappdev-agent-minimal`.
 - Wrangler config files under `packages/*` and `apps/*` are gitignored.
