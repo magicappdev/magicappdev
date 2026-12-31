@@ -9,7 +9,7 @@
     "paths": {},
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", ".cloudflare/types"],
   "exclude": ["node_modules", "dist"],
   "references": [
     {
