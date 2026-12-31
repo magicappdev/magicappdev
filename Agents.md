@@ -522,10 +522,11 @@ Always run from the repo root with Bun:
 - Shared `scripts/fix-imports.js` must rewrite both `./` and `../` dist imports to `.js` so Node ESM can load `@magicappdev/shared/api`.
 - Production web chat must target `magicappdev-agent`, not `magicappdev-agent-minimal`.
 - Wrangler config files under `packages/*` and `apps/*` are gitignored.
+- After `packages/agent` is deployed with cf Durable Object `exports`, do not roll back with `wrangler.toml` (`migrations` and `exports` are mutually exclusive). Use `bunx wrangler rollback` to the previous version.
 
 ## Current work
 
-See `docs/roadmap.md`. Revival phases 0–4 landed and `c82ab46` was deployed locally on 2026-12-31; remaining Now items are user-run device smoke and a BYOK write round-trip. Wrangler → `cf` CLI migration is a Next item.
+See `docs/roadmap.md`. Revival phases 0–4 landed and `c82ab46` was deployed locally on 2026-12-31; remaining Now items are user-run device smoke and a BYOK write round-trip. Wrangler → `cf` CLI pilots #1–#4 (llmchat, web, API, agent) have deployed and smoked green; merge of the agent PR and switching deploy scripts to `cf` remain.
 
 ## Learned preferences
 
