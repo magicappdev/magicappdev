@@ -1,7 +1,7 @@
 # MagicAppDev Roadmap
 
 > **Scope:** Revival + feature work after the December 2026 modernization.
-> **Mode:** Local checks first, then Cloudflare / EAS production deploys.
+> **Mode:** Local checks first. Production deploys are manual only (no auto-deploy on push).
 > **Last updated:** 2026-12-31
 
 This file supersedes the August 2026 Phases A–C tracker. Completed items from
@@ -27,7 +27,7 @@ that tracker are preserved below.
 - [x] Resolve dirty lockfile and `bun install`.
 - [x] Align Wrangler on `^4.177.0` and bump Worker `compatibility_date` values to `2026-12-30`.
 - [x] Truth-up stack claims that web is Vite and mobile is Expo.
-- [x] Keep TypeScript `5.9.3` on root/packages; mobile stays on Expo's `~6.0.3` pin.
+- [x] TypeScript `7.1.2` across root, packages, web, and mobile (the earlier `5.9.3` / Expo-pin split no longer applies).
 
 ### Phase 1 — Package updates
 
@@ -61,6 +61,12 @@ that tracker are preserved below.
 - [x] Rewrite this roadmap with Now / Next / Later.
 - [x] Truth-up `AGENTS.md`, `README.md`, and `docs/getting-started.md`.
 
+### Web-Beta hardening
+
+- [x] API auth accepts Bearer tokens only — query-string tokens rejected (mobile ZIP download sends the header); request logs redact sensitive query parameters, with tests.
+- [x] Fake contact form removed: `POST /contact` answers 410, web contact page links e-mail and GitHub Issues.
+- [x] Manual-only deployment documented: `deploy.yml` is `workflow_dispatch`-only, `packages/api/wrangler.toml.example` completed, secrets table in `docs/DEPLOYMENT_GUIDE.md`.
+
 ---
 
 ## Next
@@ -70,7 +76,7 @@ that tracker are preserved below.
 - [ ] Global search across projects and templates; project sharing links.
 - [ ] BYOK expansion: OpenRouter / Gemini providers; embeddings/RAG over project files on `@cf/baai/bge-large-en-v1.5`.
 - [ ] Mobile: Expo push notifications, offline project cache, Android deep-link reliability.
-- [ ] Set production `AI_GATEWAY_ID` and `AI_KEY_ENCRYPTION_SECRET` if those names are still unset.
+- [ ] Set production `AI_GATEWAY_ID` and `AI_KEY_ENCRYPTION_SECRET` if still unset (secrets table verified against the code in `docs/DEPLOYMENT_GUIDE.md`; `AI_GATEWAY_ID` is optional, `AI_KEY_ENCRYPTION_SECRET` falls back to `JWT_SECRET`).
 - [x] Production web `VITE_AGENT_URL` points at `https://magicappdev-agent.magicappdev.workers.dev`.
 
 ---

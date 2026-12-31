@@ -1,294 +1,167 @@
-# Deployment Guide - January 23, 2026
+# Deployment Guide
 
-## 🚀 Pre-Deployment Verification Steps
+MagicAppDev deploys to Cloudflare Workers (free tier) and runs only
+automated checks in GitHub Actions. **Nothing deploys automatically on
+push**: the deploy workflow is manual-only (see
+[GitHub Actions](#github-actions-manual-deploys) below). No paid services
+are required at any step.
 
-### 1. Test Mobile App Locally
+Stack, verified against the code: Vite + React web app (`apps/web`),
+Hono API on Cloudflare Workers with D1 (`packages/api`), Cloudflare
+Agents worker (`packages/agent`), llmchat worker (`packages/llmchat`),
+and the Expo SDK 58 mobile app (`apps/mobile`, developed and smoked on a
+physical device by the developer — never from CI).
+
+## Prerequisites
+
+- Bun `^1.5.0` and Node.js 22 (`bun install` at the repo root)
+- A Cloudflare account with Workers, D1, KV, and Workers AI enabled
+  (all available on the free plan)
+- Wrangler: `bunx wrangler login`
+
+## 1. Cloudflare resources
+
+Create the D1 database and the KV namespace once per account:
 
 ```bash
-# Navigate to mobile directory
-cd D:\repos\magicappdev\apps\mobile
-
-# Option A: Clean all caches and reinstall
-bun run clean:all
-
-# Option B: Just clear Metro cache
-cd apps/mobile && npx expo start --clear
-
-# Start the development server
-cd apps/mobile && npx expo start
+npx wrangler d1 create magicappdev-db
+npx wrangler kv namespace create RATE_LIMIT_KV
 ```
 
-### 2. Verify Dark Mode
-
-1. Open the app
-2. Navigate to Settings
-3. Test all three theme modes:
-   - Light (should force light theme)
-   - Dark (should force dark theme)
-   - Auto (should follow system theme)
-
-### 3. Test Android Build
+Then apply the Drizzle migrations from `packages/database` (it uses its
+own gitignored `wrangler.toml` with the `DB` D1 binding):
 
 ```bash
-# Clean build artifacts first
-cd apps/mobile/android && ./gradlew clean
-
-# Build Android APK
-cd apps/mobile && npx expo run:android
-```
-
-**Expected Result**: No CMake path length warnings, build completes successfully
-
-### 4. Run Lint and Typecheck
-
-```bash
-# Lint mobile app
-cd apps/mobile && npx expo lint
-
-# Typecheck mobile app
-cd apps/mobile && npx tsc --noEmit
-```
-
-**Expected Result**: No errors
-
----
-
-## 📦 Changes to Deploy
-
-### Files Modified/Created
-
-#### Mobile App
-
-- `apps/mobile/metro.config.js` - Updated blockList with pnpm-cache patterns
-- `apps/mobile/package.json` - Added React resolution, clean scripts
-- `apps/mobile/contexts/ThemeContext.tsx` - Dark mode theme provider
-- `apps/mobile/constants/theme.ts` - Theme definitions
-- `apps/mobile/app/_layout.tsx` - ThemeProvider integration
-- `apps/mobile/app/settings.tsx` - Theme toggle UI
-- `apps/mobile/app.json` - PNG icons, removed light mode lock
-- `apps/mobile/assets/*.png` - Converted from JPG
-
-#### Database
-
-- `packages/database/src/schema/api-keys.ts` - API keys table schema
-- `packages/database/src/schema/index.ts` - Export api-keys schema
-- `packages/database/drizzle/0003_api_keys_table.sql` - Migration file
-
-#### CI/CD
-
-- `.github/workflows/mobile-ci.yml` - Mobile CI/CD workflow
-
-#### CLI
-
-- `packages/cli/src/commands/completions.ts` - Shell completions command
-- `packages/cli/src/cli.ts` - Completions command registration
-
-#### Documentation
-
-- `docs/plans/comprehensive-implementation-plan.md` - Updated plan
-- `Plan.md` - Updated with recent improvements
-
----
-
-## 🗄️ Deployment Steps
-
-### 1. Commit Changes
-
-```bash
-# Stage all changes
-git add .
-
-# Review staged changes
-git status
-
-# Commit with descriptive message
-git commit -m "feat: mobile enhancements and ci/cd improvements
-
-- Convert app icons from JPG to PNG with transparency support
-- Implement full dark mode support (Light/Dark/Auto modes)
-- Fix Metro bundler SHA-1 errors on Windows/pnpm
-- Fix Android build CMake path length issues
-- Add React resolution to prevent duplicate React instances
-- Add shell completions command to CLI
-- Add API keys table schema for configurable AI providers
-- Create mobile CI/CD workflow for automated testing/builds
-
-Co-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>"
-```
-
-### 2. Push Changes
-
-```bash
-# Push to main branch
-git push origin main
-```
-
-### 3. Run Database Migration
-
-The migration will be automatically applied by the CI/CD pipeline, but you can also run it manually:
-
-```bash
-# Using wrangler (from root)
 cd packages/database
-npx drizzle-kit generate
-npx drizzle-kit push
-
-# Or via turbo
-turbo build --filter=@magicappdev/database
+bun run migrate:local   # local state under ../../.wrangler/state
+bun run migrate:prod    # remote production database
 ```
 
-### 4. Verify CI/CD
-
-Check the GitHub Actions workflows:
-
-- **CI Pipeline** (`.github/workflows/ci.yml`): Should run linting, typechecking, and building
-- **Mobile CI** (`.github/workflows/mobile-ci.yml`): Should test and build mobile app
-
----
-
-## 🔍 Verification Checklist
-
-### Mobile App
-
-- [ ] Metro bundler starts without SHA-1 errors
-- [ ] File watching works (make changes, see fast refresh)
-- [ ] Dark mode works in all three modes
-- [ ] Android build completes without CMake warnings
-- [ ] App icons display correctly with transparency
-- [ ] Settings screen theme toggle works
-
-### CLI
-
-- [ ] CLI builds without errors (`turbo build --filter=@magicappdev/cli`)
-- [ ] `magicappdev completions bash --print` outputs valid bash completion
-- [ ] Linting passes (`turbo lint --filter=@magicappdev/cli`)
-
-### Database
-
-- [ ] Migration runs successfully
-- ] API keys table created in D1 database
-
-### CI/CD
-
-- [ ] CI pipeline passes on push
-- [ ] Mobile CI pipeline runs and completes
-
----
-
-## 🎯 Post-Deployment Tasks
-
-### 1. Configure API Keys (New Feature)
-
-After the migration, users can add API keys through the UI:
-
-**Providers Supported:**
-
-- OpenAI (GPT-4, GPT-3.5)
-- Anthropic (Claude)
-- Google (Gemini Pro)
-- OpenRouter
-- Zai
-- Workers AI (default, already configured)
-
-**API Endpoint Usage:**
-
-```typescript
-// POST /api/ai/chat
-{
-  "messages": [...],
-  "provider": "openai",  // or "anthropic", "gemini", etc.
-  "model": "gpt-4",
-  "stream": true
-}
-```
-
-### 2. Monitor CI/CD
-
-Check:
-
-- [ ] GitHub Actions workflows run successfully
-- [ ] Mobile app builds complete
-- [ ] All tests pass
-
-### 3. Test in Production
-
-- [ ] Test dark mode on production mobile app
-- [ ] Verify Metro bundler works in production
-- [ ] Test Android app built via CI
-
----
-
-## 🚨 Known Issues to Monitor
-
-### 1. CLI Build Module Resolution
-
-The completions command is complete in source and passes lint/typecheck, but running the compiled CLI directly may fail with module resolution errors for the shared package (zod dependency not found).
-
-**Workaround**: Use `bunx magicappdev <command>` or `turbo build --filter=@magicappdev/cli` instead of running node directly on dist/cli.js.
-
-**Root Cause**: Workspace layout + Node.js ES subpath exports requires dist/package.json with dependencies. Added build script to create this, but direct node execution still has issues.
-
-### 2. Bun Package Manager
-
-The monorepo migrated fully from pnpm to Bun (single root `bun.lock`, Bun workspaces). The earlier React duplicate issues were resolved via root dependency overrides pinning a single React version.
-
-### 3. Metro Bundler cache
-
-Stale Metro/dlx caches (previously under the pnpm-cache directory) can still cause issues. Using polling helps mitigate this.
-
-### 4. Fixed: Mobile package.json structure
-
-- Removed `developmentClient` config from inside `dependencies` object (invalid location)
-- Updated clean scripts to use `npx rimraf` for Windows compatibility
-- Added react-dom to root resolutions
-
----
-
-## 📝 Rollback Plan
-
-If issues occur after deployment:
-
-### Immediate Rollback
+## 2. API (`packages/api`)
 
 ```bash
-# Revert last commit
-git revert HEAD
-
-# Or rollback to specific commit
-git reset --hard <commit-hash>
-
-# Push rollback
-git push origin main --force
+cd packages/api
+cp wrangler.toml.example wrangler.toml   # fill in account-specific IDs
 ```
 
-### Database Rollback
+`wrangler.toml.example` already declares everything the code binds:
+Workers AI (`AI`), D1 (`DB`), KV (`RATE_LIMIT_KV`, OAuth sessions only),
+and the five Workers Rate Limiting bindings (`RATE_LIMITER`,
+`RATE_LIMITER_AUTH`, `RATE_LIMITER_AI`, `RATE_LIMITER_PROJECTS`,
+`RATE_LIMITER_ADMIN`). Non-secret configuration (`ENVIRONMENT`,
+`FRONTEND_URL`, OAuth client IDs and redirect URIs) goes in `[vars]`.
+
+### Secrets
+
+Secrets are never stored in `wrangler.toml` or the repo. Set each one
+with `npx wrangler secret put <NAME>` (from `packages/api`). This list is
+verified against `packages/api/src/types.ts` and the actual `c.env.*`
+reads in the API source:
+
+| Secret                                                                 | Required?              | Effect                                                                                                                                           |
+| ---------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `JWT_SECRET`                                                           | **Yes**                | Signs auth tokens. Auth middleware answers `500 AUTH_CONFIG_ERROR` without it.                                                                   |
+| `AI_KEY_ENCRYPTION_SECRET`                                             | **Yes for BYOK**       | Encrypts user-provided AI keys (AES-GCM). Falls back to `JWT_SECRET` when unset — set a distinct value so JWT rotation cannot break stored keys. |
+| `AI_GATEWAY_ID`                                                        | No                     | Workers AI gateway routing. Unset = call Workers AI directly. It is an identifier, not a credential, so `[vars]` is fine too.                    |
+| `TURNSTILE_SECRET_KEY`                                                 | No (set in production) | When set, auth flows require a valid Turnstile token. When unset the check is skipped.                                                           |
+| `ADMIN_API_KEYS`                                                       | No                     | Comma-separated admin keys (admin routes + rate-limit bypass).                                                                                   |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` / `GITHUB_REDIRECT_URI`    | No                     | GitHub OAuth. Client ID/redirect may live in `[vars]`; the secret must not.                                                                      |
+| `DISCORD_CLIENT_ID` / `DISCORD_CLIENT_SECRET` / `DISCORD_REDIRECT_URI` | No                     | Discord OAuth, same split as GitHub.                                                                                                             |
+
+`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_AI_API_KEY`, and
+`OPENROUTER_API_KEY` are declared in the `Env` type but currently never
+read at runtime — users bring their own provider keys (BYOK), stored
+encrypted in D1. Do not set them.
+
+Local development: copy the values from `packages/api/.env.example`
+into `packages/api/.dev.vars` (gitignored) and run `bun run dev`.
+
+### Deploy
 
 ```bash
-# Revert migration
-cd packages/database
-npx drizzle-kit migrate --custom "0002_tickets_table.sql"
+cd packages/api
+npx wrangler deploy --dry-run   # validate first
+bun run deploy
 ```
 
----
+## 3. Web, agent, and llmchat
 
-## 🎊 Success Criteria
+Each worker deploys from its own directory with its gitignored
+`wrangler.toml`/`wrangler.jsonc` filled in for your account:
 
-Deployment is successful when:
+```bash
+cd apps/web && bun run deploy
+cd ../../packages/agent && bun run deploy
+cd ../llmchat && bun run deploy
+```
 
-- ✅ All CI/CD pipelines pass
-- ✅ Mobile app builds successfully on local and CI
-- ✅ Dark mode works in production
-- ✅ No Metro bundler SHA-1 errors
-- ✅ Database migration applies successfully
-- ✅ CLI completions command works
+Production web builds need the public Vite variables from
+`apps/web/.env.example` (`VITE_API_URL`, `VITE_AGENT_URL`) pointing at
+the deployed workers.
 
----
+## 4. GitHub Actions (manual deploys)
 
-## 📞 Support
+- `.github/workflows/ci.yml` and `.github/workflows/mobile.yml` run
+  automatically on pushes and pull requests. They only check: format,
+  typecheck, lint, build, tests, Expo checks, `knip`, and the security
+  audit. **They never deploy.**
+- `.github/workflows/deploy.yml` is **manual-only**
+  (`workflow_dispatch`). Automatic deployment on push to `main` is
+  intentionally disabled. To deploy from GitHub: _Actions → Deploy → Run
+  workflow_. It expects the repository secrets `CLOUDFLARE_API_TOKEN`
+  and `CLOUDFLARE_ACCOUNT_ID`, then runs database migrations and deploys
+  API, agent, llmchat, and web.
+- `.github/workflows/mobile-release.yml` builds a debug APK only when a
+  `v*.*.*` tag is pushed manually — tagging is always an explicit act.
 
-If issues arise:
+Prefer deploying locally with the commands above when you already have
+Wrangler authenticated; use the manual workflow only as a clean-room
+alternative.
 
-1. Check GitHub Actions logs
-2. Review mobile app logs
-3. Verify environment variables in Cloudflare Workers
-4. Check database schema in D1 dashboard
+## 5. Verification
+
+Run the same gates CI runs, from the repo root:
+
+```bash
+bun run format:check
+bun run typecheck
+bun run lint
+bun run build
+bun run test
+bun run expo:check
+bun run --filter=@magicappdev/mobile check:all
+```
+
+After an API deploy, smoke-test the public and authenticated surfaces:
+
+```bash
+curl https://magicappdev-api.<your-subdomain>.workers.dev/health
+curl -H "Authorization: Bearer <user-access-token>" \
+  https://magicappdev-api.<your-subdomain>.workers.dev/ai/models
+```
+
+## 6. Rollback
+
+- Single worker: `npx wrangler rollback` in that worker's directory.
+- Code change: `git revert <commit>` on `main`, then redeploy manually
+  as above. Never force-push to `main`.
+- Database: migrations are additive; fix forward with a new migration
+  instead of editing D1 by hand.
+
+## 7. Mobile
+
+`apps/mobile` runs on Expo SDK 58 (`expo ~58.1.5`, React Native
+`0.88.2`). From the repo root after `bun install`:
+
+```bash
+cd apps/mobile
+bun run dev                # Expo dev server
+bun run typecheck
+bun run lint
+bunx expo install --check
+```
+
+Device steps (`adb install`, `adb shell monkey`, `am start`, …) are run
+by the developer on their own physical device; automation must not
+interfere with a device that is in active use. Store submission uses
+EAS (`apps/mobile/eas.json`) and is out of scope for the web beta.

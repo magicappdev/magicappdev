@@ -6,7 +6,7 @@ Develop a comprehensive monorepo-based fullstack app building platform inspired 
 
 ## Core Components
 
-- **Monorepo Structure**: Use Turborepo with Bun for package management, including local/remote caching, TypeScript, and Node.js/JS as preferred languages. Framework: Next.js for web components.
+- **Monorepo Structure**: Use Turborepo with Bun for package management, including local/remote caching, TypeScript, and Node.js/JS as preferred languages. Framework: Vite + React for the web app (`apps/web`).
 - **CLI Tool**: Named `npx create-magicappdev-app`, similar to Ignite CLI. Features:
   - Generate/manage app code, components, packages.
   - Component generators for existing apps.
@@ -23,7 +23,7 @@ Develop a comprehensive monorepo-based fullstack app building platform inspired 
   - GitHub repo integration, inits, deploys, CI management.
   - Theme/UI component library generator (Material/Flat, responsive designs).
   - App build manager for deployments to various providers.
-  - Based on Next.js.
+  - Based on Vite + React + React Router.
 - **Mobile App (Android/iOS)**: React Native-based, mirroring webpage features.
   - Includes optional packages: DevTools, Reanimated, Expo, Metro, test setups.
   - Component generators, package updater, icon/splash/theme generators.
@@ -53,14 +53,14 @@ Develop a comprehensive monorepo-based fullstack app building platform inspired 
 - GitHub: <https://github.com/magicappdev>
 - NPM: <https://www.npmjs.com/org/magicappdev>
 
-## Project Status (September 2026)
+## Project Status (December 2026)
 
 - **Monorepo**: Fully established with Bun + Turborepo. NX fully removed — `.nxignore`, `Dockerfile.android`, `docker-compose.android.yml`, `nx.json`, `migrations.json`, and `nx-mcp` MCP references all cleaned up. `knip.json` updated to drop `nx` plugin.
-- **API**: Functional Hono-based API on Cloudflare Workers with D1/Drizzle integration for Auth, Projects, and AI. Rate limiting middleware implemented with KV-backed sliding window.
-- **Auth System**: Comprehensive GitHub OAuth + Discord OAuth system implemented for Web, Mobile, and CLI. JWT and session management with signed OAuth state.
-- **Web**: Modern Next.js application with real-time AI Chat streaming, full Project management, and live iframe-based preview with CSS/SCSS bundling.
-- **Mobile**: Expo-based app with GitHub/Discord Auth, Projects listing, streaming AI Chat, Dark Mode, and native (non-Docker) Android builds.
-- **CI/CD**: GitHub Actions active for automated testing, linting, and deployments.
+- **API**: Functional Hono-based API on Cloudflare Workers with D1/Drizzle integration for Auth, Projects, and AI. Rate limiting uses Workers Rate Limiting bindings; KV is only used for OAuth sessions.
+- **Auth System**: Comprehensive GitHub OAuth + Discord OAuth system implemented for Web, Mobile, and CLI. JWT and session management with signed OAuth state. Tokens are accepted as `Authorization: Bearer` headers only (no query-string tokens), and sensitive query parameters are redacted from logs.
+- **Web**: Modern Vite + React application with real-time AI Chat streaming, full Project management, and live iframe-based preview with CSS/SCSS bundling.
+- **Mobile**: Expo SDK 58 app with GitHub/Discord Auth, Projects listing, streaming AI Chat, Dark Mode, and native (non-Docker) Android builds.
+- **CI/CD**: GitHub Actions run automated checks (format, typecheck, lint, build, tests, Expo checks) on push/PR. Production deploys are manual only — `.github/workflows/deploy.yml` is `workflow_dispatch`-only. The former contact form was removed (it only logged submissions); the contact page now links e-mail and GitHub Issues.
 - **Agent**: MagicAgent deployed to Cloudflare Workers with MCP server integration (connect, call tools, remove), rate limiting on MCP WebSocket handlers, and 30s connection timeout. Self-healing `patchError` tool auto-patches preview/runtime errors. CLI `mcp test` and `mcp list` commands added for server health checks.
 
 ### Prompt → Fully-Featured App Pipeline ✅ (Completed)
@@ -80,7 +80,7 @@ Previously, typing "Build a compound interest calculator" returned raw markdown 
 - `react-spa` — React 18 + Vite + TypeScript + Tailwind, deploys to Cloudflare Pages
 - `next-app` — Next.js 14 App Router + `@cloudflare/next-on-pages` adapter
 - `cf-workers-api` — Hono REST API on Cloudflare Workers + D1
-- `expo-app` — Expo SDK 52 + Expo Router tab navigation
+- `expo-app` — Expo SDK 52 + Expo Router tab navigation (generated template; `apps/mobile` itself runs Expo SDK 58)
 
 **Agent Wiring** (`packages/agent/src/index.ts`):
 
@@ -136,22 +136,20 @@ Previously, typing "Build a compound interest calculator" returned raw markdown 
 
 #### Mobile CI/CD Gaps 📱
 
-- No automated mobile app builds in GitHub Actions
-- Missing iOS/Android deployment workflows
-- No mobile app testing configuration
-- No app store deployment automation
+- Mobile CI exists (`.github/workflows/mobile.yml`): typecheck, lint, Expo checks, and Android/web bundle exports; `.github/workflows/mobile-release.yml` builds a debug APK on manual `v*.*.*` tags.
+- Missing: app store deployment automation (EAS) and mobile E2E/device smoke in CI (device steps stay manual by design).
 
 #### Recommended Next Steps 🎯
 
-1. Add mobile build/test/deploy to GitHub Actions
-2. Set up E2E testing with Playwright for mobile
-3. Add mobile app store deployment automation
+1. Add EAS/app-store deployment automation for mobile releases
+2. Add a user-run device smoke checklist to CI documentation (never automated against a device in use)
+3. Set up E2E testing with Playwright for mobile web export
 
 ## Implementation Steps
 
 1. [x] Set up Turborepo monorepo (NX fully removed).
 2. [x] Develop CLI tool with core generators and management features.
-3. [x] Build Next.js webpage with AI chat and deployment tools.
+3. [x] Build Vite + React webpage with AI chat and deployment tools.
 4. [x] Create React Native app with shared features.
 5. [x] Implement API and database on Cloudflare.
 6. [x] Add GitHub OAuth + Discord OAuth authentication system.

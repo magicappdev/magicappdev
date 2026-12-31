@@ -1,4 +1,56 @@
-# Copy to wrangler.toml (gitignored locally) and fill in account-specific IDs.
+# Copy to wrangler.toml (gitignored — never commit the filled-in file) and
+# fill in the account-specific IDs. Full walkthrough: docs/DEPLOYMENT_GUIDE.md
+#
+# Secrets are NOT stored in this file. Set them per environment with
+# `npx wrangler secret put <NAME>`:
+#   JWT_SECRET                  required — auth returns 500 without it
+#   AI_KEY_ENCRYPTION_SECRET    required for BYOK AI keys; falls back to
+#                               JWT_SECRET when unset (set a distinct value
+#                               so JWT rotation cannot break key decryption)
+#   AI_GATEWAY_ID               optional — Workers AI gateway routing;
+#                               when unset, Workers AI is called directly.
+#                               It is an identifier, not a credential, so it
+#                               may live in [vars] instead (see below).
+#   TURNSTILE_SECRET_KEY        optional — when set, auth flows require a
+#                               valid Turnstile token; when unset the check
+#                               is skipped, so set it in production.
+#   ADMIN_API_KEYS              optional — comma-separated admin/rate-limit
+#                               bypass keys.
+#   GITHUB_CLIENT_SECRET        optional — GitHub OAuth login/callback.
+#   DISCORD_CLIENT_SECRET       optional — Discord OAuth login/callback.
+
+name = "magicappdev-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-30"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "magicappdev-db"
+database_id = "<your-d1-database-id>"
+
+# OAuth sessions only — not used for per-request rate limit counters.
+[[kv_namespaces]]
+binding = "RATE_LIMIT_KV"
+id = "<your-kv-namespace-id>"
+
+# Non-secret configuration (identifiers and public URLs only).
+[vars]
+ENVIRONMENT = "production"
+FRONTEND_URL = "https://app.magicappdev.workers.dev"
+MOBILE_REDIRECT_URI = "magicappdev://auth/callback"
+# GITHUB_CLIENT_ID = "<github-oauth-client-id>"
+# GITHUB_REDIRECT_URI = "https://magicappdev-api.<your-subdomain>.workers.dev/auth/callback/github"
+# DISCORD_CLIENT_ID = "<discord-oauth-client-id>"
+# DISCORD_REDIRECT_URI = "https://magicappdev-api.<your-subdomain>.workers.dev/auth/callback/discord"
+# AI_GATEWAY_ID = "<workers-ai-gateway-id>"
+
 # Rate limits use Workers Rate Limiting bindings (free, no KV writes per request).
 # namespace_id values must be unique positive integers per binding on your account.
 
@@ -41,8 +93,3 @@ namespace_id = "1005"
 [ratelimits.simple]
 limit = 30
 period = 60
-
-# OAuth sessions only — not used for per-request rate limit counters.
-# [[kv_namespaces]]
-# binding = "RATE_LIMIT_KV"
-# id = "your_kv_namespace_id"
